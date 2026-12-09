@@ -1,0 +1,40 @@
+/** Traduz códigos estáveis do banco e erros do Supabase Auth para mensagens claras em português. */
+const messages: Record<string, string> = {
+  not_authenticated: 'Sua sessão expirou. Entre novamente.',
+  already_in_family: 'Você já faz parte de um núcleo familiar.',
+  not_family_member: 'Você não faz parte deste núcleo familiar.',
+  not_family_admin: 'Só o administrador do núcleo pode fazer isso.',
+  cannot_create_shared_wallet: 'Você não tem permissão para criar carteiras compartilhadas. Peça ao administrador.',
+  wallet_name_taken: 'Você já tem uma carteira com esse nome. Escolha outro nome.',
+  invalid_invite: 'Código inválido, expirado ou já usado. Peça um novo convite ao administrador.',
+  no_wallet_access: 'Você não tem permissão para lançar nessa carteira.',
+  invalid_amount: 'Informe um valor entre R$ 0,01 e R$ 9.999.999.999,99.',
+  invalid_description: 'Descreva o lançamento (até 200 caracteres).',
+  invalid_category: 'Essa categoria não serve para este tipo de lançamento. Escolha outra.',
+  invalid_date: 'Data inválida.',
+  invalid_kind: 'Tipo de lançamento inválido.',
+  invalid_note: 'A observação pode ter no máximo 1.000 caracteres.',
+  transaction_not_found: 'Este lançamento não existe mais ou você não tem acesso a ele.',
+  transfer_not_editable: 'Transferências não podem ser editadas. Exclua e crie de novo.',
+  same_wallet: 'Escolha carteiras diferentes para origem e destino.',
+  voucher_transfer_not_allowed: 'O vale-alimentação não aceita transferências: ele é independente da conta.',
+  'Invalid login credentials': 'E-mail ou senha incorretos.',
+  'Email not confirmed': 'Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.',
+  'User already registered': 'Este e-mail já tem cadastro. Entre ou use outro e-mail.',
+}
+
+function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'object' && error && 'message' in error) return String((error as { message: unknown }).message)
+  return ''
+}
+
+export function friendlyError(error: unknown): string {
+  const raw = messageOf(error)
+  for (const [code, text] of Object.entries(messages)) {
+    if (raw.includes(code)) return text
+  }
+  if (/rate limit|too many/i.test(raw)) return 'Muitas tentativas. Aguarde um pouco e tente de novo.'
+  if (/failed to fetch|network/i.test(raw)) return 'Sem conexão com o servidor. Verifique sua internet e tente de novo.'
+  return 'Algo deu errado. Tente de novo em instantes.'
+}

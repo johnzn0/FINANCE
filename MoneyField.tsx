@@ -1,0 +1,37 @@
+import { useId } from 'react'
+import { cn } from '@/lib/cn'
+import { centsFromInput, formatCents } from '@/lib/money'
+import { controlClass, FieldShell } from './Field'
+
+interface Props {
+  label: string
+  /** Valor em centavos (inteiro). */
+  value: number
+  onChange: (cents: number) => void
+  error?: string | undefined
+  autoFocus?: boolean
+  /** Nome do campo no formulário; o valor enviado é sempre em centavos. */
+  name?: string
+}
+
+export function MoneyField({ label, value, onChange, error, autoFocus, name = 'amount_cents' }: Props) {
+  const id = useId()
+  return (
+    <FieldShell id={id} label={label} error={error}>
+      <input
+        id={id}
+        inputMode="numeric"
+        autoComplete="off"
+        autoFocus={autoFocus}
+        value={formatCents(value)}
+        onChange={(e) => onChange(centsFromInput(e.target.value))}
+        // Ao focar, o valor atual fica selecionado: digitar substitui (útil ao editar); apagar zera.
+        onFocus={(e) => e.currentTarget.select()}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(controlClass, 'min-h-14 font-display text-3xl font-medium tabular-nums')}
+      />
+      <input type="hidden" name={name} value={value} />
+    </FieldShell>
+  )
+}

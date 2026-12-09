@@ -1,0 +1,106 @@
+import { History, House, Plus, Users, UserRound, Wallet } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { NavLink, Outlet } from 'react-router'
+import { Button } from '@/components/ui/Button'
+import { Logo } from '@/components/ui/Logo'
+import { ToastProvider } from '@/components/ui/Toast'
+import { useProfile } from '@/features/account/hooks'
+import { useAuth } from '@/features/auth/AuthContext'
+import { useFamily } from '@/features/families/hooks'
+import { NewTransactionContext } from '@/features/transactions/sheetContext'
+import type { TransactionMode } from '@/features/transactions/sheetContext'
+import { TransactionSheet } from '@/features/transactions/TransactionSheet'
+import { cn } from '@/lib/cn'
+
+const items = [
+  { to: '/', label: 'Início', icon: House, end: true },
+  { to: '/historico', label: 'Histórico', icon: History, end: false },
+  { to: '/carteiras', label: 'Carteiras', icon: Wallet, end: false },
+  { to: '/familia', label: 'Família', icon: Users, end: false },
+  { to: '/conta', label: 'Conta', icon: UserRound, end: false },
+]
+
+const mobileLeft = items.slice(0, 2)
+const mobileRight = items.slice(2, 4)
+
+function MobileTab({ to, label, icon: Icon, end }: (typeof items)[number]) {
+  return (
+    <NavLink to={to} end={end} className={({ isActive }) => cn('flex flex-col items-center gap-1 py-2.5 text-xs font-medium', isActive ? 'text-ledger' : 'text-fog')}>
+      <Icon className="size-5" aria-hidden />
+      {label}
+    </NavLink>
+  )
+}
+
+export function AppShell() {
+  const family = useFamily()
+  const { user } = useAuth()
+  const profile = useProfile()
+  const [sheet, setSheet] = useState<{ open: boolean; mode: TransactionMode }>({ open: false, mode: 'expense' })
+  const openNew = useCallback((mode: TransactionMode = 'expense') => setSheet({ open: true, mode }), [])
+  const ctx = useMemo(() => openNew, [openNew])
+  const initial = (profile.data?.displayName || user?.email || '?').charAt(0).toUpperCase()
+
+  return (
+    <ToastProvider>
+      <NewTransactionContext.Provider value={ctx}>
+        <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+          {/* Navegação lateral (telas médias e grandes) */}
+          <aside className="sticky top-0 hidden h-dvh flex-col border-r border-reef/70 bg-harbor px-4 py-6 md:flex">
+            <div className="px-2">
+              <Logo />
+            </div>
+            <Button className="mt-8 w-full" onClick={() => openNew()}>
+              <Plus className="size-4" aria-hidden />
+              Novo lançamento
+            </Button>
+            <nav aria-label="Principal" className="mt-6 flex flex-col gap-1">
+              {items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    cn('flex items-center gap-3 rounded-field px-3 py-2.5 text-[0.95rem] font-medium transition-colors', isActive ? 'bg-tide text-foam' : 'text-fog hover:bg-tide/60 hover:text-foam')
+                  }
+                >
+                  <Icon className="size-5" aria-hidden />
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+            <p className="mt-auto truncate px-3 text-sm text-fog" title={family.familyName}>
+              {family.familyName}
+            </p>
+          </aside>
+
+          <main className="mx-auto w-full max-w-3xl px-5 pb-32 pt-8 md:px-10 md:pb-16 md:pt-12">
+            <div className="mb-8 flex items-center justify-between md:hidden">
+              <Logo />
+              <NavLink to="/conta" aria-label="Conta" className="grid size-10 place-items-center rounded-full bg-tide font-display text-lg">
+                {initial}
+              </NavLink>
+            </div>
+            <Outlet />
+          </main>
+
+          {/* Navegação inferior (celular) com o botão de novo lançamento no centro */}
+          <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-center border-t border-reef/70 bg-harbor/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+            {mobileLeft.map((i) => <MobileTab key={i.to} {...i} />)}
+            <button
+              type="button"
+              onClick={() => openNew()}
+              aria-label="Novo lançamento"
+              className="mx-auto -mt-6 grid size-14 place-items-center rounded-full bg-ledger text-ledger-ink ring-4 ring-harbor transition-colors hover:bg-ledger-deep"
+            >
+              <Plus className="size-7" aria-hidden />
+            </button>
+            {mobileRight.map((i) => <MobileTab key={i.to} {...i} />)}
+          </nav>
+        </div>
+
+        <TransactionSheet open={sheet.open} mode={sheet.mode} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
+      </NewTransactionContext.Provider>
+    </ToastProvider>
+  )
+}
