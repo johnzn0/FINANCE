@@ -7,6 +7,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 const navy = '#0a1424'
 
 export default defineConfig({
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+  },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),

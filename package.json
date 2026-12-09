@@ -5,9 +5,10 @@
   "type": "module",
   "description": "AO FINANCE \u2014 gest\u00e3o financeira familiar com conversa natural",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit && tsc --noEmit -p supabase/tests",
     "test": "vitest run",
     "test:db": "vitest run --project db",
