@@ -46,7 +46,8 @@ npx supabase db push
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
 | `npm test` | 282 testes: unidade/interface (141) **e** banco (141: RLS, RPCs, saldos, auditoria, cartões) |
 | `npm run test:db` | só os testes do banco |
-| `npm run typecheck` | TypeScript (app e testes do banco) |
+| `npm run typecheck` | TypeScript (app, testes do banco e E2E) |
+| `npm run test:e2e` | ponta a ponta no Chromium (desktop e celular) com axe, Supabase simulado no navegador; usa o Chromium já instalado ou `npx playwright install chromium` |
 
 ## Estrutura de pastas
 
@@ -139,9 +140,9 @@ Plano completo em `docs/investimentos/etapa-1-analise-e-plano.md`. Estado:
 
 Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `0005` a `0010`, em ordem. Elas preservam os dados e os saldos existentes (testado).
 
-## Módulo de Cartão de Crédito (em andamento)
+## Módulo de Cartão de Crédito
 
-Plano em `docs/cartoes/etapa-1-analise-e-plano.md`. Etapa 1 (plano), **Etapa 2 (banco, migrações `0011`–`0015`)** e **Etapa 3 (interface)** feitas; testes E2E com axe, revisão de segurança e documentação final na Etapa 4.
+Guia completo em [`docs/cartoes/README.md`](docs/cartoes/README.md) (regras, acesso, RPCs, como aplicar); relatórios das etapas 1–4 na mesma pasta.
 
 Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avatar), **tela do cartão** (`/cartoes/:id`: fatura aberta, próximo vencimento, limite disponível, faturas por mês, participantes, arquivar) e **fatura** (`/cartoes/:id/faturas/AAAA-MM`: compras e parcelas, pagamentos, *Pagar fatura* com confirmação e *Estornar*). A nova compra mostra a prévia das parcelas e dos meses (calculada pelo banco) antes de salvar. No **Histórico**, as parcelas aparecem como despesa no vencimento da fatura, marcadas como "Cartão · n/N" (filtro *Cartão*), e o pagamento aparece como "Pagamento de fatura" (neutro). O **Painel** soma as parcelas do mês às despesas e mostra, por cartão, a fatura aberta e o próximo vencimento.
 

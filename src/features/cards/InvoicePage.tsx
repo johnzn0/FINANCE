@@ -138,7 +138,7 @@ export function InvoicePage() {
               return (
                 <li key={e.id}>
                   {canWrite(card) ? (
-                    <button type="button" className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-tide/50" onClick={() => setEditing(e.purchaseId)} aria-label={`Abrir compra ${e.description}`}>
+                    <button type="button" className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-tide/50" onClick={() => setEditing(e.purchaseId)}>
                       {body}
                     </button>
                   ) : (

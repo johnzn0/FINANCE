@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextField } from '@/components/ui/Field'
@@ -30,14 +30,16 @@ function Preview({ card, kind, totalCents, count, purchasedOn, firstMonth }: {
       : null,
   )
   const preview = usePurchasePreview(input)
+  const headingId = useId()
 
   if (!input) return <p className="text-sm text-fog">Preencha valor, parcelas e data para ver em quais faturas cada parcela cai.</p>
   if (preview.isError) return <Notice tone="error">{friendlyError(preview.error)}</Notice>
   if (!preview.data) return <p className="text-sm text-fog">Calculando parcelas…</p>
   return (
     <div aria-live="polite">
-      <h3 className="text-sm font-medium">{kind === 'refund' ? 'Onde o estorno entra' : 'Parcelas e faturas'}</h3>
-      <ol className="mt-2 max-h-56 divide-y divide-reef/70 overflow-y-auto rounded-row border border-reef text-sm">
+      <h3 id={headingId} className="text-sm font-medium">{kind === 'refund' ? 'Onde o estorno entra' : 'Parcelas e faturas'}</h3>
+      {/* rola quando há muitas parcelas: focável para quem navega pelo teclado */}
+      <ol tabIndex={0} aria-labelledby={headingId} className="mt-2 max-h-56 divide-y divide-reef/70 overflow-y-auto rounded-row border border-reef text-sm">
         {preview.data.map((p) => (
           <li key={p.number} className="flex items-center justify-between gap-3 px-3 py-2">
             <span>
