@@ -111,7 +111,7 @@ describe('privacidade das carteiras', () => {
     const [betoWallet] = await admin(`select id, family_id from public.wallets where owner_id = $1`, [ids.beto])
     await admin(
       `insert into public.transactions (family_id, wallet_id, kind, amount_cents, description, occurred_on, created_by)
-       values ($1, $2, 'income', 150000, 'Salário', '2026-12-01', $3)`,
+       values ($1, $2, 'income', 150000, 'Salário', '2025-06-01', $3)`,
       [betoWallet.family_id, betoWallet.id, ids.beto],
     )
     expect((await as(ids.beto, `select amount_cents from public.transactions`)).length).toBe(1)
@@ -173,7 +173,7 @@ describe('carteiras compartilhadas e permissões', () => {
     const ins = (kind: string, cents: number, wallet: string, extra = '') =>
       admin(
         `insert into public.transactions (family_id, wallet_id, kind, amount_cents, description, occurred_on, created_by ${extra ? ', transfer_group_id' : ''})
-         values ($1, $2, $3, $4, 'teste', '2026-12-02', $5 ${extra ? ', gen_random_uuid()' : ''})`,
+         values ($1, $2, $3, $4, 'teste', '2025-06-02', $5 ${extra ? ', gen_random_uuid()' : ''})`,
         [familyId, wallet, kind, cents, ids.beto],
       )
     await ins('income', 60000, voucher)
@@ -204,7 +204,7 @@ describe('integridade e privilégios', () => {
     const v = { kind: 'expense', amount_cents: 1000, transfer_group_id: null, wallet_id: walletId, family_id: familyId, ...over }
     return admin(
       `insert into public.transactions (family_id, wallet_id, kind, amount_cents, description, occurred_on, created_by, transfer_group_id)
-       values ($1, $2, $3, $4, 'x', '2026-12-03', $5, $6)`,
+       values ($1, $2, $3, $4, 'x', '2025-06-03', $5, $6)`,
       [v.family_id, v.wallet_id, v.kind, v.amount_cents, ids.ana, v.transfer_group_id],
     )
   }
@@ -232,7 +232,7 @@ describe('integridade e privilégios', () => {
 
   it('cliente não consegue escrever direto em tabelas sensíveis', async () => {
     await expect(as(ids.ana, `insert into public.wallets (family_id, name, visibility, owner_id, created_by) values ($1, 'Hack', 'private', $2, $2)`, [familyId, ids.ana])).rejects.toThrow(/permission denied/)
-    await expect(as(ids.ana, `insert into public.transactions (family_id, wallet_id, kind, amount_cents, description, occurred_on, created_by) values ($1, $2, 'income', 1, 'x', '2026-12-03', $3)`, [familyId, walletId, ids.ana])).rejects.toThrow(/permission denied/)
+    await expect(as(ids.ana, `insert into public.transactions (family_id, wallet_id, kind, amount_cents, description, occurred_on, created_by) values ($1, $2, 'income', 1, 'x', '2025-06-03', $3)`, [familyId, walletId, ids.ana])).rejects.toThrow(/permission denied/)
     await expect(as(ids.ana, `delete from public.transactions`)).rejects.toThrow(/permission denied/)
     await expect(as(ids.ana, `update public.wallets set owner_id = $1`, [ids.beto])).rejects.toThrow(/permission denied/)
     await expect(as(ids.ana, `insert into public.family_members (family_id, user_id) values ($1, $2)`, [familyId, ids.dani])).rejects.toThrow(/permission denied/)

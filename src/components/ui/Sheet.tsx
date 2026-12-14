@@ -17,7 +17,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <dialog
       ref={ref}
-      className="sheet m-auto w-[min(32rem,calc(100vw-1.5rem))] rounded-sheet border border-reef bg-harbor p-0 text-foam"
+      className="sheet m-auto max-h-[calc(100dvh-1.5rem)] w-[min(32rem,calc(100vw-1.5rem))] overflow-y-auto rounded-sheet border border-reef bg-harbor p-0 text-foam"
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => {

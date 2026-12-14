@@ -1,6 +1,7 @@
-import { History, House, Plus, Users, UserRound, Wallet } from 'lucide-react'
+import { History, House, Plus, TrendingUp, Users, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { AccountMenu } from './AccountMenu'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -16,16 +17,17 @@ const items = [
   { to: '/', label: 'Início', icon: House, end: true },
   { to: '/historico', label: 'Histórico', icon: History, end: false },
   { to: '/carteiras', label: 'Carteiras', icon: Wallet, end: false },
+  { to: '/investimentos', label: 'Investimentos', icon: TrendingUp, end: false },
   { to: '/familia', label: 'Família', icon: Users, end: false },
   { to: '/conta', label: 'Conta', icon: UserRound, end: false },
 ]
 
 const mobileLeft = items.slice(0, 2)
-const mobileRight = items.slice(2, 4)
+const mobileRight = items.slice(2, 4) // Carteiras e Investimentos; Família e Conta ficam no menu do avatar
 
 function MobileTab({ to, label, icon: Icon, end }: (typeof items)[number]) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => cn('flex flex-col items-center gap-1 py-2.5 text-xs font-medium', isActive ? 'text-ledger' : 'text-fog')}>
+    <NavLink to={to} end={end} className={({ isActive }) => cn('flex min-w-0 flex-col items-center gap-1 px-0 py-2.5 text-[0.625rem] font-medium min-[340px]:px-0.5 min-[340px]:text-[0.6875rem]', isActive ? 'text-ledger' : 'text-fog')}>
       <Icon className="size-5" aria-hidden />
       {label}
     </NavLink>
@@ -77,15 +79,13 @@ export function AppShell() {
           <main className="mx-auto w-full max-w-3xl px-5 pb-32 pt-8 md:px-10 md:pb-16 md:pt-12">
             <div className="mb-8 flex items-center justify-between md:hidden">
               <Logo />
-              <NavLink to="/conta" aria-label="Conta" className="grid size-10 place-items-center rounded-full bg-tide font-display text-lg">
-                {initial}
-              </NavLink>
+              <AccountMenu initial={initial} />
             </div>
             <Outlet />
           </main>
 
           {/* Navegação inferior (celular) com o botão de novo lançamento no centro */}
-          <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-center border-t border-reef/70 bg-harbor/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+          <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_1fr_3.5rem_1fr_1fr] items-center border-t min-[340px]:grid-cols-[1fr_1fr_4rem_1fr_1fr] border-reef/70 bg-harbor/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
             {mobileLeft.map((i) => <MobileTab key={i.to} {...i} />)}
             <button
               type="button"

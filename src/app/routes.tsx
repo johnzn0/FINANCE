@@ -6,6 +6,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { PublicOnly, RequireAuth, RequireFamily } from '@/features/auth/guards'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { InvestmentDetailPage } from '@/features/investments/InvestmentDetailPage'
+import { InvestmentsPage } from '@/features/investments/InvestmentsPage'
 import { FamilyPage } from '@/features/families/FamilyPage'
 import { OnboardingPage } from '@/features/families/OnboardingPage'
 import { HistoryPage } from '@/features/transactions/HistoryPage'
@@ -37,6 +39,8 @@ export function AppRoutes() {
             <Route index element={<DashboardPage />} />
             <Route path="/historico" element={<HistoryPage />} />
             <Route path="/carteiras" element={<WalletsPage />} />
+            <Route path="/investimentos" element={<InvestmentsPage />} />
+            <Route path="/investimentos/:id" element={<InvestmentDetailPage />} />
             <Route path="/familia" element={<FamilyPage />} />
             <Route path="/conta" element={<AccountPage />} />
           </Route>

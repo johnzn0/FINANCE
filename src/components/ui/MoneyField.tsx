@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { centsFromInput, formatCents } from '@/lib/money'
 import { controlClass, FieldShell } from './Field'
@@ -9,15 +10,16 @@ interface Props {
   value: number
   onChange: (cents: number) => void
   error?: string | undefined
+  hint?: ReactNode
   autoFocus?: boolean
   /** Nome do campo no formulário; o valor enviado é sempre em centavos. */
   name?: string
 }
 
-export function MoneyField({ label, value, onChange, error, autoFocus, name = 'amount_cents' }: Props) {
+export function MoneyField({ label, value, onChange, error, hint, autoFocus, name = 'amount_cents' }: Props) {
   const id = useId()
   return (
-    <FieldShell id={id} label={label} error={error}>
+    <FieldShell id={id} label={label} error={error} hint={hint}>
       <input
         id={id}
         inputMode="numeric"
@@ -28,7 +30,7 @@ export function MoneyField({ label, value, onChange, error, autoFocus, name = 'a
         // Ao focar, o valor atual fica selecionado: digitar substitui (útil ao editar); apagar zera.
         onFocus={(e) => e.currentTarget.select()}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className={cn(controlClass, 'min-h-14 font-display text-3xl font-medium tabular-nums')}
       />
       <input type="hidden" name={name} value={value} />

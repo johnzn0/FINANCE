@@ -1,7 +1,8 @@
 import { cn } from '@/lib/cn'
 import { formatCents } from '@/lib/money'
 import type { Transaction } from '@/types/domain'
-import { isInflow, isTransfer, kindText } from './labels'
+import { todayISO } from '@/lib/dates'
+import { isInflow, isNeutral, kindText } from './labels'
 
 interface Props {
   transaction: Transaction
@@ -16,7 +17,7 @@ export function TransactionRow({ transaction: t, walletName, categoryName, onSel
     <span
       className={cn(
         'font-display text-lg font-medium tabular-nums',
-        isTransfer(t) ? 'text-sky' : inflow ? 'text-ledger' : 'text-foam',
+        isNeutral(t) ? 'text-sky' : inflow ? 'text-ledger' : 'text-foam',
       )}
     >
       {inflow ? '+' : '−'}
@@ -28,7 +29,8 @@ export function TransactionRow({ transaction: t, walletName, categoryName, onSel
       <div className="min-w-0 flex-1 text-left">
         <p className="line-clamp-2 break-words font-medium">{t.description}</p>
         <p className="truncate text-sm text-fog">
-          {categoryName ?? (isTransfer(t) ? kindText[t.kind] : 'Sem categoria')} · {walletName}
+          {categoryName ?? (isNeutral(t) ? kindText[t.kind] : 'Sem categoria')} · {walletName}
+          {t.occurredOn > todayISO() && ' · agendado'}
         </p>
       </div>
       {amount}

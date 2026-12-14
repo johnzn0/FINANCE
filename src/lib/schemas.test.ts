@@ -93,3 +93,77 @@ describe('lançamentos', () => {
     if (!same.success) expect(same.error.issues[0]?.path).toEqual(['to_wallet_id'])
   })
 })
+
+import { editMovementSchema, initialPositionSchema, investmentSchema, movementSchema, totalValuationSchema, unitValuationSchema } from './schemas'
+
+describe('investimentos', () => {
+  const base = { name: ' Petrobras PN ', category: 'stock', visibility: 'private', valuation_mode: 'unit_price', ticker: ' petr4 ', institution: '', holder_id: '', contracted_rate_pct: '', index_kind: '', maturity_on: '', notes: '' }
+
+  it('cadastro normaliza ticker e converte vazios em nulo', () => {
+    const r = investmentSchema('stock').parse(base)
+    expect(r).toMatchObject({ name: 'Petrobras PN', ticker: 'PETR4', institution: null, holder_id: null, contracted_rate_pct: null, index_kind: null, maturity_on: null, notes: null })
+  })
+
+  it('ativo negociado exige código; renda fixa não', () => {
+    expect(investmentSchema('stock').safeParse({ ...base, ticker: '' }).success).toBe(false)
+    expect(investmentSchema('crypto').safeParse({ ...base, category: 'crypto', ticker: '' }).success).toBe(false)
+    expect(investmentSchema('cdb_rdb').safeParse({ ...base, category: 'cdb_rdb', ticker: '' }).success).toBe(true)
+  })
+
+  it('taxa aceita vírgula e recusa texto e valores absurdos', () => {
+    const rate = (v: string) => investmentSchema('cdb_rdb').safeParse({ ...base, category: 'cdb_rdb', ticker: '', contracted_rate_pct: v })
+    expect(rate('110').data?.contracted_rate_pct).toBe(110)
+    expect(rate('12,5').data?.contracted_rate_pct).toBe(12.5)
+    expect(rate('abc').success).toBe(false)
+    expect(rate('5000').success).toBe(false)
+  })
+
+  it('recusa ticker com símbolos e nome vazio', () => {
+    expect(investmentSchema('stock').safeParse({ ...base, ticker: 'PE TR4!' }).success).toBe(false)
+    expect(investmentSchema('stock').safeParse({ ...base, name: '  ' }).success).toBe(false)
+  })
+
+  it('movimento por quantidade exige quantidade em compra/venda e converte para decimal exato', () => {
+    const m = { kind: 'buy', occurred_on: '2025-06-10', amount_cents: '25000', quantity: '10,5', fees_cents: '', tax_cents: '', wallet_id: '', note: '' }
+    const ok = movementSchema({ needsQuantity: true }).parse(m)
+    expect(ok).toMatchObject({ amount_cents: 25000, quantity: '10.50000000', fees_cents: 0, tax_cents: 0, wallet_id: null, note: null })
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, quantity: '' }).success).toBe(false)
+    expect(movementSchema({ needsQuantity: false }).safeParse({ ...m, kind: 'contribution', quantity: '' }).success).toBe(true)
+    // provento não exige quantidade
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, kind: 'dividend', quantity: '' }).success).toBe(true)
+  })
+
+  it('recusa valor zero, quantidade inválida e tipo desconhecido', () => {
+    const m = { kind: 'buy', occurred_on: '2025-06-10', amount_cents: '25000', quantity: '10', fees_cents: '', tax_cents: '', wallet_id: '', note: '' }
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, amount_cents: '0' }).success).toBe(false)
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, quantity: '0' }).success).toBe(false)
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, quantity: 'dez' }).success).toBe(false)
+    expect(movementSchema({ needsQuantity: true }).safeParse({ ...m, kind: 'split' }).success).toBe(false)
+  })
+
+  it('edição de movimento e posição inicial', () => {
+    expect(editMovementSchema.safeParse({ occurred_on: '2025-06-10', amount_cents: '100', quantity: '', fees_cents: '', tax_cents: '', note: '' }).success).toBe(true)
+    expect(initialPositionSchema({ needsQuantity: true }).safeParse({ occurred_on: '2025-06-10', amount_cents: '100', quantity: '' }).success).toBe(false)
+    expect(initialPositionSchema({ needsQuantity: false }).safeParse({ occurred_on: '2025-06-10', amount_cents: '100', quantity: '' }).success).toBe(true)
+  })
+
+  it('avaliação: preço em reais vira centavos exatos; valor total aceita zero', () => {
+    expect(unitValuationSchema.parse({ as_of: '2025-06-10', price: '38,45' }).price).toBe('3845.00000000')
+    expect(unitValuationSchema.safeParse({ as_of: '2025-06-10', price: '0' }).success).toBe(false)
+    expect(totalValuationSchema.parse({ as_of: '2025-06-10', total_cents: '0' }).total_cents).toBe(0)
+    expect(totalValuationSchema.safeParse({ as_of: '2025-06-10', total_cents: '' }).success).toBe(false)
+  })
+})
+
+describe('campos ausentes no formulário', () => {
+  it('CDB não tem ticker no formulário e mesmo assim valida', () => {
+    const r = investmentSchema('cdb_rdb').safeParse({ name: 'CDB Banco', category: 'cdb_rdb', visibility: 'private', valuation_mode: 'total_value' })
+    expect(r.success).toBe(true)
+    expect(r.data).toMatchObject({ ticker: null, institution: null, holder_id: null, contracted_rate_pct: null, index_kind: null, maturity_on: null, notes: null })
+  })
+  it('movimento por valor não tem quantidade nem taxas no formulário e valida', () => {
+    const r = movementSchema({ needsQuantity: false }).safeParse({ kind: 'contribution', occurred_on: '2025-06-10', amount_cents: '5000', note: '' })
+    expect(r.success).toBe(true)
+    expect(r.data).toMatchObject({ quantity: null, fees_cents: 0, tax_cents: 0, wallet_id: null })
+  })
+})
