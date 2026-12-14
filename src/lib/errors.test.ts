@@ -14,3 +14,12 @@ describe('friendlyError', () => {
     expect(text).toBe('Algo deu errado. Tente de novo em instantes.')
   })
 })
+
+describe('erros do módulo de investimentos', () => {
+  it('traduz códigos de investimento e de movimento', () => {
+    expect(friendlyError({ message: 'insufficient_quantity' })).toMatch(/quantidade/)
+    expect(friendlyError({ message: 'voucher_not_allowed_for_investments' })).toMatch(/vale-alimentação/)
+    expect(friendlyError({ message: 'linked_to_investment' })).toMatch(/movimento de investimento/)
+    expect(friendlyError({ message: 'investment_not_found' })).toMatch(/não existe/)
+  })
+})

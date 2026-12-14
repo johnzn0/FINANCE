@@ -42,7 +42,7 @@ npx supabase db push
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
-| `npm test` | 87 testes: unidade/interface **e** banco (RLS, RPCs, saldos, auditoria) |
+| `npm test` | 179 testes: unidade/interface (88) **e** banco (91: RLS, RPCs, saldos, auditoria) |
 | `npm run test:db` | só os testes do banco |
 | `npm run typecheck` | TypeScript (app e testes do banco) |
 
@@ -97,6 +97,38 @@ Segurança em camadas:
 - **Privacidade**: lançar exige acesso de edição à carteira. O administrador não lê nem lança em carteiras privadas de ninguém.
 - **Categorias padrão** (8 de despesa, 2 de receita) são criadas com o núcleo. Gerenciar categorias fica para a próxima etapa.
 - Decisão em aberto: o saldo **pode ficar negativo** (aparece em vermelho). Se preferir bloquear para vale e dinheiro em espécie, é uma regra de poucas linhas nas funções do banco.
+
+## Módulo de Investimentos (em andamento)
+
+Plano completo em `docs/investimentos/etapa-1-analise-e-plano.md`. Estado:
+
+| Etapa | Conteúdo | Situação |
+|---|---|---|
+| 1 | Análise e plano | feita |
+| 2 | Banco, segurança e regras financeiras (migrações 0005–0010) | **feita** |
+| 3 | Cadastro e movimentações (interface) | **feita** |
+| 4 | Painel, gráficos e histórico | próxima |
+| 5 | Proventos automáticos e fontes externas (migrações 0011–0012) | pendente |
+| 6 | Testes finais, revisão de segurança e documentação | pendente |
+
+**O que a Etapa 2 entrega (somente banco; ainda não há tela de investimentos):**
+- `investments`, `investment_members`, `investment_movements` (+ auditoria), `investment_valuations` e a view `investment_positions`, todas com RLS. Privado = só o titular; compartilhado = `view`/`edit`/`manage`; o administrador não tem acesso automático.
+- 10 funções RPC: cadastro, edição, arquivamento, participantes, movimentos (criar/editar/excluir) e avaliações.
+- Posição por **preço médio ponderado**, calculada no banco a partir dos movimentos (nada é gravado como saldo): quantidade, custo, capital aportado/devolvido, resultado realizado, proventos recebidos, valor de mercado. Amortização devolve capital e não é rendimento. Vender mais do que se tem, em qualquer data, é recusado.
+- **Integração com carteiras:** movimento com carteira de liquidação cria o lançamento bancário na mesma transação. Aporte e compra → `investment_out`; resgate, venda e amortização → `investment_in` (ambos neutros no orçamento: não são despesa nem receita). Proventos → `income` na categoria "Rendimentos de investimentos". Vale-alimentação é recusado. O lançamento bancário só muda pelo movimento (`linked_to_investment`).
+- **Saldo só até "hoje"** no fuso do núcleo (`America/Sao_Paulo` por padrão); lançamentos futuros aparecem como `scheduled_cents` e como "agendado" no histórico. Isso vale para todas as carteiras, não só para investimentos.
+
+**O que a Etapa 3 entrega (interface; nenhuma migração nova):**
+- **Investimentos** na navegação (celular e desktop), lista com valor investido (custo) e valor de mercado, e página de detalhe com quantidade, preço médio, resultado realizado e não realizado, proventos recebidos e total aportado.
+- **Cadastro** por categoria (ação, FII, ETF, CDB/RDB, LCI/LCA, Tesouro, fundo, cripto, outro), com posição inicial opcional, privado ou compartilhado. Edição e arquivamento.
+- **Movimentos:** compra, venda, aporte, resgate, dividendo, JCP, rendimento de FII, juros e amortização, conforme a categoria. Quantidade em decimal exato (até 8 casas, sem ponto flutuante); total = quantidade × preço com arredondamento ao centavo. Carteira de liquidação opcional; só compra e aporte lembram a última carteira usada.
+- **Atualizar valor:** a avaliação é sempre informada pela pessoa (preço unitário ou valor total). Sem avaliação o app mostra "sem preço", não inventa.
+- **Participantes** de investimento compartilhado (ver / editar / gerenciar), com as mesmas regras do banco.
+- **Menu do avatar** (Família e Conta) no celular, para abrir espaço na barra inferior.
+- Nada de dado fictício: telas vazias mostram estado vazio; os erros do banco viram mensagens em português.
+- Ainda **não** existem: gráficos, visão consolidada da família, calendário e proventos automáticos (Etapas 4 e 5).
+
+Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `0005` a `0010`, em ordem. Elas preservam os dados e os saldos existentes (testado).
 
 ## PWA
 

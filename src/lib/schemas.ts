@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { parseDecimal, reaisToCentsPlain, toPlainString } from './decimal'
 
 /** Validação de formulários. O banco valida de novo: isto existe para dar resposta rápida e clara. */
 const email = z.string().trim().toLowerCase().pipe(z.email('Informe um e-mail válido.'))
@@ -104,3 +105,131 @@ export const transferSchema = z
     message: 'Origem e destino precisam ser diferentes.',
     path: ['to_wallet_id'],
   })
+
+// Investimentos ---------------------------------------------------------------------------------
+const categories = ['stock', 'fii', 'etf', 'cdb_rdb', 'lci_lca', 'treasury', 'fund', 'crypto', 'other'] as const
+const movementKinds = ['contribution', 'buy', 'redemption', 'sell', 'dividend', 'jcp', 'fii_yield', 'fixed_income_interest', 'amortization'] as const
+const positionKinds: readonly string[] = ['buy', 'sell', 'contribution', 'redemption']
+const tickerRequiredFor: readonly string[] = ['stock', 'fii', 'etf', 'crypto']
+
+const emptyToNull = (v: string) => (v.trim() === '' ? null : v)
+
+/** Campo que pode não estar no formulário (ex.: ticker em CDB): ausente = vazio. */
+const orEmpty = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === undefined || v === null ? '' : v), schema)
+
+const optionalText = (max: number) =>
+  orEmpty(z.string().trim().max(max, `Use no máximo ${max} caracteres.`).transform((v) => (v === '' ? null : v)))
+
+const optionalDate = orEmpty(z.string().transform(emptyToNull).pipe(isoDate.nullable()))
+
+const optionalRate = orEmpty(z.string()).pipe(z.string().transform((v, ctx) => {
+  const t = v.trim().replace(',', '.')
+  if (!t) return null
+  if (!/^\d{1,4}(\.\d{1,4})?$/.test(t) || Number(t) > 1000) {
+    ctx.addIssue({ code: 'custom', message: 'Informe um número entre 0 e 1000, como 110 ou 12,5.' })
+    return z.NEVER
+  }
+  return Number(t)
+}))
+
+/** Quantidade em decimal exato (texto "0.12345678"), aceitando vírgula. Vazio = nulo. */
+const optionalQuantity = orEmpty(z.string()).pipe(z.string().transform((v, ctx) => {
+  if (!v.trim()) return null
+  const d = parseDecimal(v)
+  if (d === null || d <= 0n) {
+    ctx.addIssue({ code: 'custom', message: 'Quantidade inválida. Use vírgula para decimais, como 10 ou 0,5.' })
+    return z.NEVER
+  }
+  return toPlainString(d)
+}))
+
+const optionalCents = orEmpty(z.string()).pipe(
+  z.string().regex(/^\d{0,12}$/, 'Valor inválido.').transform((v) => (v === '' ? 0 : Number(v))),
+)
+
+const optionalTicker = orEmpty(z.string()).pipe(z.string().transform((v, ctx) => {
+  const t = v.trim().toUpperCase()
+  if (!t) return null
+  if (!/^[A-Z0-9][A-Z0-9._-]{0,19}$/.test(t)) {
+    ctx.addIssue({ code: 'custom', message: 'Use letras e números, como PETR4 ou BTC.' })
+    return z.NEVER
+  }
+  return t
+}))
+
+/** Cadastro/edição de investimento. Na edição, categoria, visibilidade e modo não vêm no formulário. */
+export function investmentSchema(category: (typeof categories)[number]) {
+  return z.object({
+    name: z.string().trim().min(1, 'Dê um nome ao investimento.').max(80, 'Use no máximo 80 caracteres.'),
+    category: z.enum(categories, { error: 'Escolha a categoria.' }).optional(),
+    visibility: z.enum(['private', 'shared']).optional(),
+    valuation_mode: z.enum(['unit_price', 'total_value']).optional(),
+    ticker: optionalTicker.refine((t) => t !== null || !tickerRequiredFor.includes(category), 'Informe o código (ticker) do ativo.'),
+    institution: optionalText(80),
+    holder_id: orEmpty(optionalUuid),
+    contracted_rate_pct: optionalRate,
+    index_kind: orEmpty(z.string()).pipe(z.string().transform(emptyToNull)).pipe(z.enum(['prefixed', 'cdi', 'ipca', 'selic', 'other']).nullable()),
+    maturity_on: optionalDate,
+    notes: optionalText(1000),
+  })
+}
+
+/** Movimento (compra, venda, aporte, resgate, proventos, amortização). */
+export function movementSchema(opts: { needsQuantity: boolean }) {
+  return z
+    .object({
+      kind: z.enum(movementKinds, { error: 'Escolha o tipo do movimento.' }),
+      occurred_on: isoDate,
+      amount_cents: amountCents,
+      quantity: optionalQuantity,
+      fees_cents: optionalCents,
+      tax_cents: optionalCents,
+      wallet_id: orEmpty(optionalUuid),
+      note: optionalNote,
+    })
+    .superRefine((v, ctx) => {
+      if (opts.needsQuantity && positionKinds.includes(v.kind) && v.quantity === null) {
+        ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Informe a quantidade.' })
+      }
+    })
+}
+
+export const editMovementSchema = z.object({
+  occurred_on: isoDate,
+  amount_cents: amountCents,
+  quantity: optionalQuantity,
+  fees_cents: optionalCents,
+  tax_cents: optionalCents,
+  note: optionalNote,
+})
+
+/** Posição inicial opcional ao cadastrar um ativo que já se possui. */
+export function initialPositionSchema(opts: { needsQuantity: boolean }) {
+  return z
+    .object({ occurred_on: isoDate, amount_cents: amountCents, quantity: optionalQuantity })
+    .superRefine((v, ctx) => {
+      if (opts.needsQuantity && v.quantity === null) {
+        ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Informe a quantidade.' })
+      }
+    })
+}
+
+const valuationDate = isoDate
+
+/** Preço atual por unidade, em reais (decimal), enviado ao banco em centavos exatos. */
+export const unitValuationSchema = z.object({
+  as_of: valuationDate,
+  price: z.string().transform((v, ctx) => {
+    const d = parseDecimal(v)
+    if (d === null || d <= 0n) {
+      ctx.addIssue({ code: 'custom', message: 'Informe o preço, como 38,45.' })
+      return z.NEVER
+    }
+    return reaisToCentsPlain(d)
+  }),
+})
+
+export const totalValuationSchema = z.object({
+  as_of: valuationDate,
+  total_cents: z.string().regex(/^\d{1,12}$/, 'Informe o valor.').transform(Number),
+})
