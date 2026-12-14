@@ -35,6 +35,8 @@ npx supabase db push
 
 - **Site URL**: a URL do app em produção (ex.: `https://seu-app.vercel.app`).
 - **Redirect URLs**: inclua `http://localhost:5173/**` e a URL de produção. Sem isso, o link do e-mail de confirmação não volta para o app.
+- A recuperação de senha volta para `/redefinir-senha`; ela já é coberta pelo `/**` acima (se você listar URLs exatas, inclua `https://seu-app/redefinir-senha`).
+- Opcional: nas configurações de **Authentication** do Supabase dá para exigir senhas mais fortes e bloquear senhas vazadas; o app mostra a mensagem certa quando o Supabase recusa.
 
 ### Comandos
 
@@ -42,7 +44,7 @@ npx supabase db push
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
-| `npm test` | 87 testes: unidade/interface **e** banco (RLS, RPCs, saldos, auditoria) |
+| `npm test` | 115 testes: unidade/interface **e** banco (RLS, RPCs, saldos, auditoria) |
 | `npm run test:db` | só os testes do banco |
 | `npm run typecheck` | TypeScript (app e testes do banco) |
 
@@ -55,7 +57,7 @@ src/
     ui/           Button, Field, Sheet (modal), Notice, Logo…  (sem regra de negócio)
     layout/       AppShell (navegação lateral no desktop, inferior no celular)
   features/       um diretório por capacidade do produto
-    auth/         sessão, login, cadastro, guardas de rota
+    auth/         sessão, login, cadastro, recuperação de senha, guardas de rota
     families/     núcleo familiar, convites, permissões
     wallets/      carteiras e saldos
     transactions/ lançamentos, transferências, histórico, edição
@@ -98,6 +100,13 @@ Segurança em camadas:
 - **Categorias padrão** (8 de despesa, 2 de receita) são criadas com o núcleo. Gerenciar categorias fica para a próxima etapa.
 - Decisão em aberto: o saldo **pode ficar negativo** (aparece em vermelho). Se preferir bloquear para vale e dinheiro em espécie, é uma regra de poucas linhas nas funções do banco.
 
+## Recuperação de senha
+
+- **Entrar → "Esqueci minha senha"** (`/esqueci-senha`): pede o e-mail e chama `resetPasswordForEmail`. A resposta é **sempre a mesma** ("Se este e-mail tiver conta, enviamos um link…"), exista a conta ou não, para não revelar quem tem cadastro. Limite de envios do Supabase vira uma mensagem clara.
+- **Link do e-mail → `/redefinir-senha`**: o Supabase cria uma sessão de recuperação e emite `PASSWORD_RECOVERY`. O formulário de nova senha só aparece com essa sessão; uma sessão comum ou um link vencido/já usado mostram "Link inválido ou expirado" com atalho para pedir outro.
+- **Salvar** (`updateUser`): mesma regra de senha do cadastro (`newPassword` em `src/lib/schemas.ts`) e confirmação igual. Senha igual à anterior e senha fraca têm mensagens próprias. Ao concluir, a sessão de recuperação é encerrada e a pessoa vai para Entrar, onde vê "Senha alterada".
+- As duas rotas ficam **fora dos guardas** (`PublicOnly`/`RequireAuth`): a sessão de recuperação não desvia a pessoa para o painel antes de trocar a senha.
+
 ## PWA
 
 Manifesto, ícones (incluindo *maskable*) e service worker com atualização automática. Só o "casco" do app é guardado offline; **dados financeiros nunca entram no cache**.
@@ -113,6 +122,6 @@ Manifesto, ícones (incluindo *maskable*) e service worker com atualização aut
 - Os testes do banco rodam em PGlite (Postgres real compilado para WASM) com um *shim* que imita o schema `auth` e os papéis do Supabase. Eles não substituem uma checagem final no seu projeto Supabase de verdade.
 - `src/types/domain.ts` é escrito à mão; quando o projeto estiver conectado, gere os tipos do banco com `supabase gen types`.
 - Tentativas de convite não têm limite próprio além do rate limit do Supabase; adicionar contagem de falhas é tarefa da Etapa 2.
-- Não há recuperação de senha, remoção de integrantes, gerenciamento de categorias nem tela para adicionar integrantes a carteiras compartilhadas (o banco já suporta; falta a interface).
+- Não há remoção de integrantes, gerenciamento de categorias nem tela para adicionar integrantes a carteiras compartilhadas (o banco já suporta; falta a interface).
 - O histórico carrega um mês por vez (até 1.000 lançamentos) e filtra no aparelho; avisa se o mês passar disso.
 - Se um envio chegou ao servidor mas a resposta se perdeu, e a pessoa então muda o valor e reenvia, o app devolve o lançamento original (mesma chave). É raro e seguro contra duplicidade, mas vale conferir no histórico.

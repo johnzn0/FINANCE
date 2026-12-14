@@ -3,6 +3,13 @@ import { z } from 'zod'
 /** Validação de formulários. O banco valida de novo: isto existe para dar resposta rápida e clara. */
 const email = z.string().trim().toLowerCase().pipe(z.email('Informe um e-mail válido.'))
 
+/** Regra única de senha nova: vale para o cadastro e para a redefinição. 72 é o limite do bcrypt no Supabase. */
+export const PASSWORD_MIN = 8
+export const newPassword = z
+  .string()
+  .min(PASSWORD_MIN, `A senha precisa ter pelo menos ${PASSWORD_MIN} caracteres.`)
+  .max(72, 'Use no máximo 72 caracteres.')
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Informe sua senha.'),
@@ -11,8 +18,20 @@ export const loginSchema = z.object({
 export const signUpSchema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome.').max(80, 'Use no máximo 80 caracteres.'),
   email,
-  password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres.').max(72, 'Use no máximo 72 caracteres.'),
+  password: newPassword,
 })
+
+export const forgotPasswordSchema = z.object({ email })
+
+export const resetPasswordSchema = z
+  .object({
+    password: newPassword,
+    password_confirm: z.string().min(1, 'Repita a nova senha.'),
+  })
+  .refine((v) => v.password === v.password_confirm, {
+    message: 'As senhas não são iguais.',
+    path: ['password_confirm'],
+  })
 
 export const profileNameSchema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome.').max(80, 'Use no máximo 80 caracteres.'),

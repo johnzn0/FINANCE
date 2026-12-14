@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { familyNameSchema, formatInviteCode, inviteCodeSchema, loginSchema, parseForm, signUpSchema, walletSchema } from './schemas'
+import {
+  familyNameSchema,
+  forgotPasswordSchema,
+  formatInviteCode,
+  inviteCodeSchema,
+  loginSchema,
+  newPassword,
+  parseForm,
+  resetPasswordSchema,
+  signUpSchema,
+  walletSchema,
+} from './schemas'
 
 function form(fields: Record<string, string>): HTMLFormElement {
   const el = document.createElement('form')
@@ -91,5 +102,28 @@ describe('lançamentos', () => {
     const same = transferSchema.safeParse({ ...t, to_wallet_id: W1 })
     expect(same.success).toBe(false)
     if (!same.success) expect(same.error.issues[0]?.path).toEqual(['to_wallet_id'])
+  })
+
+  it('senha nova: uma regra só (8 a 72 caracteres), a mesma no cadastro e na redefinição', () => {
+    expect(newPassword.safeParse('1234567').success).toBe(false)
+    expect(newPassword.safeParse('12345678').success).toBe(true)
+    expect(newPassword.safeParse('x'.repeat(72)).success).toBe(true)
+    expect(newPassword.safeParse('x'.repeat(73)).success).toBe(false)
+    for (const pw of ['1234567', '12345678', 'x'.repeat(73)]) {
+      const signUp = signUpSchema.safeParse({ name: 'Ana', email: 'a@b.co', password: pw }).success
+      const reset = resetPasswordSchema.safeParse({ password: pw, password_confirm: pw }).success
+      expect(reset).toBe(signUp)
+    }
+  })
+
+  it('redefinição exige confirmação igual e aponta o erro no campo de confirmação', () => {
+    const result = parseForm(resetPasswordSchema, form({ password: 'senha-nova-1', password_confirm: 'senha-nova-2' }))
+    expect(result).toEqual({ ok: false, errors: { password_confirm: 'As senhas não são iguais.' } })
+    expect(resetPasswordSchema.safeParse({ password: 'senha-nova-1', password_confirm: 'senha-nova-1' }).success).toBe(true)
+  })
+
+  it('esqueci a senha normaliza o e-mail', () => {
+    expect(forgotPasswordSchema.parse({ email: ' Ana@Exemplo.COM ' }).email).toBe('ana@exemplo.com')
+    expect(forgotPasswordSchema.safeParse({ email: 'ana' }).success).toBe(false)
   })
 })
