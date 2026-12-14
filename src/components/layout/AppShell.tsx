@@ -1,7 +1,9 @@
 import { CreditCard, History, House, Plus, TrendingUp, Users, UserRound, Wallet } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { AccountMenu } from './AccountMenu'
+import { enabledDestinations } from './destinations'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -12,6 +14,7 @@ import { NewTransactionContext } from '@/features/transactions/sheetContext'
 import type { TransactionMode } from '@/features/transactions/sheetContext'
 import { TransactionSheet } from '@/features/transactions/TransactionSheet'
 import { cn } from '@/lib/cn'
+import { useNavSlots } from '@/lib/navPrefs'
 
 const items = [
   { to: '/', label: 'Início', icon: House, end: true },
@@ -23,10 +26,11 @@ const items = [
   { to: '/conta', label: 'Conta', icon: UserRound, end: false },
 ]
 
+// Celular: Início e Histórico fixos à esquerda; as duas vagas da direita são escolhidas na Conta
+// (Barra inferior). O que não estiver na barra vai para o menu do avatar.
 const mobileLeft = items.slice(0, 2)
-const mobileRight = items.slice(2, 4) // Carteiras e Investimentos; Cartões, Família e Conta ficam no menu do avatar
 
-function MobileTab({ to, label, icon: Icon, end }: (typeof items)[number]) {
+function MobileTab({ to, label, icon: Icon, end = false }: { to: string; label: string; icon: LucideIcon; end?: boolean }) {
   return (
     <NavLink to={to} end={end} className={({ isActive }) => cn('flex min-w-0 flex-col items-center gap-1 px-0 py-2.5 text-[0.625rem] font-medium min-[340px]:px-0.5 min-[340px]:text-[0.6875rem]', isActive ? 'text-accent' : 'text-fog')}>
       <Icon className="size-5" aria-hidden />
@@ -42,6 +46,10 @@ export function AppShell() {
   const [sheet, setSheet] = useState<{ open: boolean; mode: TransactionMode }>({ open: false, mode: 'expense' })
   const openNew = useCallback((mode: TransactionMode = 'expense') => setSheet({ open: true, mode }), [])
   const ctx = useMemo(() => openNew, [openNew])
+  const slots = useNavSlots()
+  const available = enabledDestinations()
+  const mobileRight = slots.map((to) => available.find((d) => d.to === to)).filter((d) => d !== undefined)
+  const inMenu = available.filter((d) => !slots.includes(d.to))
   const initial = (profile.data?.displayName || user?.email || '?').charAt(0).toUpperCase()
 
   return (
@@ -80,7 +88,7 @@ export function AppShell() {
           <main className="mx-auto w-full max-w-3xl px-5 pb-32 pt-8 md:px-10 md:pb-16 md:pt-12">
             <div className="mb-8 flex items-center justify-between md:hidden">
               <Logo />
-              <AccountMenu initial={initial} />
+              <AccountMenu initial={initial} extra={inMenu} />
             </div>
             <Outlet />
           </main>

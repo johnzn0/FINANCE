@@ -8,6 +8,7 @@ import { friendlyError } from '@/lib/errors'
 import { parseForm, profileNameSchema } from '@/lib/schemas'
 import type { FieldErrors } from '@/lib/schemas'
 import { useProfile, useUpdateProfileName } from './hooks'
+import { NavPicker } from './NavPicker'
 import { ThemePicker } from './ThemePicker'
 
 export function AccountPage() {
@@ -50,6 +51,11 @@ export function AccountPage() {
 
       <div className="mt-12 border-t border-reef pt-6">
         <ThemePicker />
+      </div>
+
+      {/* só faz sentido no celular, onde a barra inferior existe */}
+      <div className="mt-12 border-t border-reef pt-6 md:hidden">
+        <NavPicker />
       </div>
 
       <div className="mt-12 border-t border-reef pt-6">
