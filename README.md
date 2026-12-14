@@ -44,7 +44,7 @@ npx supabase db push
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
-| `npm test` | 207 testes: unidade/interface (116) **e** banco (91: RLS, RPCs, saldos, auditoria) |
+| `npm test` | 257 testes: unidade/interface (116) **e** banco (141: RLS, RPCs, saldos, auditoria, cartões) |
 | `npm run test:db` | só os testes do banco |
 | `npm run typecheck` | TypeScript (app e testes do banco) |
 
@@ -138,6 +138,18 @@ Plano completo em `docs/investimentos/etapa-1-analise-e-plano.md`. Estado:
 - Ainda **não** existem: gráficos, visão consolidada da família, calendário e proventos automáticos (Etapas 4 e 5).
 
 Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `0005` a `0010`, em ordem. Elas preservam os dados e os saldos existentes (testado).
+
+## Módulo de Cartão de Crédito (em andamento)
+
+Plano em `docs/cartoes/etapa-1-analise-e-plano.md`. Etapa 1 (plano) e **Etapa 2 (banco, migrações `0011`–`0015`)** feitas; interface na Etapa 3.
+
+- Cartão privado ou compartilhado (`view`/`edit`/`manage`), como carteiras e investimentos; o administrador não tem acesso automático.
+- Compra parcelada: o resto dos centavos vai para a 1ª parcela; cada parcela conta como **despesa no mês da fatura** (mês do vencimento). A compra **não** mexe no saldo da carteira.
+- Fatura derivada (total, pago, em aberto, status aberta/fechada/parcialmente paga/paga/vencida/saldo credor); só o cabeçalho com as datas é gravado.
+- **Pagar fatura** cria um lançamento `card_payment` na carteira escolhida: reduz o saldo, mas é **neutro** no orçamento (não é despesa de novo). O vale-alimentação não paga fatura. Pagamento acima do valor em aberto é recusado; sem carteira, marca como pago sem mexer em saldo.
+- Fatura com pagamento trava valor/data/parcelas das compras nela; para corrigir, estorne o pagamento ou lance um estorno.
+
+Para atualizar um banco existente, rode as migrações `0011` a `0015`, em ordem (os saldos existentes não mudam; testado). Com isso, as migrações de proventos automáticos dos investimentos (antes previstas como `0011`/`0012`) passam a usar os próximos números livres.
 
 ## PWA
 
