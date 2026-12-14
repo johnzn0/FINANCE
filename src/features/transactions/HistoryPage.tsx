@@ -3,20 +3,25 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { controlClass } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/Notice'
+import { CardEntryRow } from '@/features/cards/CardEntryRow'
+import { CARD_MONTH_LIMIT } from '@/features/cards/api'
+import { useCards, useMonthCardEntries } from '@/features/cards/hooks'
 import { useWallets } from '@/features/wallets/hooks'
 import { cn } from '@/lib/cn'
 import { addMonths, currentMonth, dayLabel, monthLabel } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
 import { formatCents } from '@/lib/money'
-import type { Transaction } from '@/types/domain'
+import type { CardExpenseEntry, Transaction } from '@/types/domain'
 import { MONTH_LIMIT } from './api'
 import { EditTransactionSheet } from './EditTransactionSheet'
 import { useCategories, useMonthTransactions } from './hooks'
 import { isTransfer } from './labels'
 import { useNewTransaction } from './sheetContext'
+import { monthTotals } from './totals'
 import { TransactionRow } from './TransactionRow'
 
-type KindFilter = 'all' | 'income' | 'expense' | 'transfer'
+type KindFilter = 'all' | 'income' | 'expense' | 'card' | 'transfer'
+type Item = { type: 'tx'; day: string; t: Transaction } | { type: 'card'; day: string; e: CardExpenseEntry }
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const small = cn(controlClass, 'min-h-10 py-1.5 text-sm')
@@ -32,7 +37,10 @@ export function HistoryPage() {
   const txs = useMonthTransactions(month)
   const wallets = useWallets()
   const categories = useCategories()
+  const cardEntries = useMonthCardEntries(month)
+  const cards = useCards()
 
+  const cardName = useMemo(() => new Map((cards.data ?? []).map((c) => [c.id, c.name])), [cards.data])
   const walletName = useMemo(() => new Map((wallets.data ?? []).map((w) => [w.id, w.name])), [wallets.data])
   const categoryName = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c.name])), [categories.data])
 
@@ -40,25 +48,34 @@ export function HistoryPage() {
     const q = plain(search.trim())
     return (txs.data ?? []).filter((t) => {
       if (walletId && t.walletId !== walletId) return false
+      if (kind === 'card') return false
       if (kind === 'transfer' ? !isTransfer(t) : kind !== 'all' && t.kind !== kind) return false
       if (q && !plain(`${t.description} ${t.note ?? ''} ${categoryName.get(t.categoryId ?? '') ?? ''}`).includes(q)) return false
       return true
     })
   }, [txs.data, walletId, kind, search, categoryName])
 
-  const totals = useMemo(
-    () => ({
-      income: filtered.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amountCents, 0),
-      expense: filtered.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amountCents, 0),
-    }),
-    [filtered],
-  )
+  // Parcelas de cartão: despesa no mês da fatura (data = vencimento). Não pertencem a carteira nenhuma,
+  // então somem quando há filtro de carteira; aparecem em "Todos", "Despesas" e "Cartão".
+  const filteredCard = useMemo(() => {
+    if (walletId || (kind !== 'all' && kind !== 'expense' && kind !== 'card')) return []
+    const q = plain(search.trim())
+    return (cardEntries.data ?? []).filter((e) =>
+      !q || plain(`${e.description} ${e.note ?? ''} ${categoryName.get(e.categoryId ?? '') ?? ''} ${cardName.get(e.cardId) ?? ''}`).includes(q),
+    )
+  }, [cardEntries.data, walletId, kind, search, categoryName, cardName])
+
+  const totals = useMemo(() => monthTotals(filtered, filteredCard), [filtered, filteredCard])
 
   const days = useMemo(() => {
-    const map = new Map<string, Transaction[]>()
-    for (const t of filtered) map.set(t.occurredOn, [...(map.get(t.occurredOn) ?? []), t])
-    return [...map.entries()]
-  }, [filtered])
+    const items: Item[] = [
+      ...filtered.map((t): Item => ({ type: 'tx', day: t.occurredOn, t })),
+      ...filteredCard.map((e): Item => ({ type: 'card', day: e.entryOn, e })),
+    ]
+    const map = new Map<string, Item[]>()
+    for (const i of items) map.set(i.day, [...(map.get(i.day) ?? []), i])
+    return [...map.entries()].sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+  }, [filtered, filteredCard])
 
   const hasFilters = Boolean(walletId || kind !== 'all' || search.trim())
   const maxMonth = addMonths(currentMonth(), 12)
@@ -97,18 +114,23 @@ export function HistoryPage() {
           <option value="all">Todos os tipos</option>
           <option value="income">Receitas</option>
           <option value="expense">Despesas</option>
+          <option value="card">Cartão</option>
           <option value="transfer">Transferências</option>
         </select>
         <input type="search" aria-label="Buscar lançamentos" placeholder="Buscar" className={cn(small, 'w-full basis-full sm:basis-48 sm:flex-1')} value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      {txs.isPending && <p className="mt-8 text-fog">Carregando…</p>}
+      {(txs.isPending || cardEntries.isPending) && <p className="mt-8 text-fog">Carregando…</p>}
       {txs.isError && <div className="mt-8"><Notice tone="error">{friendlyError(txs.error)}</Notice></div>}
+      {cardEntries.isError && <div className="mt-8"><Notice tone="error">{friendlyError(cardEntries.error)}</Notice></div>}
+      {cardEntries.data && cardEntries.data.length >= CARD_MONTH_LIMIT && (
+        <div className="mt-6"><Notice tone="error">Este mês tem mais de {CARD_MONTH_LIMIT} parcelas de cartão. Algumas não aparecem aqui; veja as faturas em Cartões.</Notice></div>
+      )}
       {txs.data && txs.data.length >= MONTH_LIMIT && (
         <div className="mt-6"><Notice tone="error">Este mês tem mais de {MONTH_LIMIT} lançamentos. Mostrando os mais recentes; use os filtros para refinar.</Notice></div>
       )}
 
-      {txs.data && days.length === 0 && (
+      {txs.data && cardEntries.data && days.length === 0 && (
         <div className="mt-10 rounded-sheet border border-reef bg-harbor p-6 text-center">
           <p className="text-fog">{hasFilters ? 'Nada encontrado com esses filtros.' : 'Nenhum lançamento neste mês.'}</p>
           <div className="mt-4">
@@ -125,9 +147,13 @@ export function HistoryPage() {
         <section key={day} className="mt-8">
           <h2 className="text-sm font-medium text-fog first-letter:uppercase">{dayLabel(day)}</h2>
           <ul className="mt-2 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
-            {items.map((t) => (
-              <TransactionRow key={t.id} transaction={t} walletName={walletName.get(t.walletId) ?? 'Carteira'} categoryName={categoryName.get(t.categoryId ?? '')} onSelect={setSelected} />
-            ))}
+            {items.map((i) =>
+              i.type === 'tx' ? (
+                <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} categoryName={categoryName.get(i.t.categoryId ?? '')} onSelect={setSelected} />
+              ) : (
+                <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} categoryName={categoryName.get(i.e.categoryId ?? '')} />
+              ),
+            )}
           </ul>
         </section>
       ))}

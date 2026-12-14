@@ -13,7 +13,7 @@ import { editTransactionSchema, parseForm } from '@/lib/schemas'
 import { fieldNameOf, useFieldErrors } from '@/lib/useFieldErrors'
 import type { Transaction } from '@/types/domain'
 import { useCategories, useDeleteTransaction, useUpdateTransaction } from './hooks'
-import { isInvestmentFlow, isTransfer, kindText } from './labels'
+import { isCardPayment, isInvestmentFlow, isTransfer, kindText } from './labels'
 
 function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone: () => void }) {
   const wallets = useWallets()
@@ -28,6 +28,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
   const wallet = wallets.data?.find((w) => w.id === t.walletId)
   const transfer = isTransfer(t)
   const investment = isInvestmentFlow(t)
+  const cardPayment = isCardPayment(t)
   const canWrite = wallet?.canWrite ?? false
   const error = update.error ?? remove.error
 
@@ -47,7 +48,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
     remove.mutate(t.id, { onSuccess: () => { toast('Lançamento excluído.'); onDone() } })
   }
 
-  const deleteBox = canWrite && !investment && (
+  const deleteBox = canWrite && !investment && !cardPayment && (
     <div className="border-t border-reef pt-5">
       {confirming ? (
         <div className="space-y-3">
@@ -65,7 +66,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
     </div>
   )
 
-  if (transfer || investment || !canWrite) {
+  if (transfer || investment || cardPayment || !canWrite) {
     return (
       <div className="space-y-5">
         <dl className="space-y-3 text-sm">
@@ -75,7 +76,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
           <div><dt className="text-fog">Data</dt><dd>{t.occurredOn.split('-').reverse().join('/')}</dd></div>
           {t.note && <div><dt className="text-fog">Observação</dt><dd>{t.note}</dd></div>}
         </dl>
-        <p className="text-sm text-fog">{investment ? 'Este lançamento veio de um movimento de investimento. Para corrigir ou excluir, altere o movimento no investimento.' : transfer ? 'Transferências não podem ser editadas. Para corrigir, exclua e crie de novo.' : 'Você pode ver este lançamento, mas não alterá-lo.'}</p>
+        <p className="text-sm text-fog">{cardPayment ? 'Este lançamento é o pagamento de uma fatura de cartão. Para corrigir, estorne o pagamento na tela da fatura (Cartões).' : investment ? 'Este lançamento veio de um movimento de investimento. Para corrigir ou excluir, altere o movimento no investimento.' : transfer ? 'Transferências não podem ser editadas. Para corrigir, exclua e crie de novo.' : 'Você pode ver este lançamento, mas não alterá-lo.'}</p>
         {error && <Notice tone="error">{friendlyError(error)}</Notice>}
         {deleteBox}
       </div>

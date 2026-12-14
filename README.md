@@ -44,9 +44,10 @@ npx supabase db push
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
-| `npm test` | 207 testes: unidade/interface (116) **e** banco (91: RLS, RPCs, saldos, auditoria) |
+| `npm test` | 282 testes: unidade/interface (141) **e** banco (141: RLS, RPCs, saldos, auditoria, cartões) |
 | `npm run test:db` | só os testes do banco |
-| `npm run typecheck` | TypeScript (app e testes do banco) |
+| `npm run typecheck` | TypeScript (app, testes do banco e E2E) |
+| `npm run test:e2e` | ponta a ponta no Chromium (desktop e celular) com axe, Supabase simulado no navegador; usa o Chromium já instalado ou `npx playwright install chromium` |
 
 ## Estrutura de pastas
 
@@ -138,6 +139,20 @@ Plano completo em `docs/investimentos/etapa-1-analise-e-plano.md`. Estado:
 - Ainda **não** existem: gráficos, visão consolidada da família, calendário e proventos automáticos (Etapas 4 e 5).
 
 Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `0005` a `0010`, em ordem. Elas preservam os dados e os saldos existentes (testado).
+
+## Módulo de Cartão de Crédito
+
+Guia completo em [`docs/cartoes/README.md`](docs/cartoes/README.md) (regras, acesso, RPCs, como aplicar); relatórios das etapas 1–4 na mesma pasta.
+
+Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avatar), **tela do cartão** (`/cartoes/:id`: fatura aberta, próximo vencimento, limite disponível, faturas por mês, participantes, arquivar) e **fatura** (`/cartoes/:id/faturas/AAAA-MM`: compras e parcelas, pagamentos, *Pagar fatura* com confirmação e *Estornar*). A nova compra mostra a prévia das parcelas e dos meses (calculada pelo banco) antes de salvar. No **Histórico**, as parcelas aparecem como despesa no vencimento da fatura, marcadas como "Cartão · n/N" (filtro *Cartão*), e o pagamento aparece como "Pagamento de fatura" (neutro). O **Painel** soma as parcelas do mês às despesas e mostra, por cartão, a fatura aberta e o próximo vencimento.
+
+- Cartão privado ou compartilhado (`view`/`edit`/`manage`), como carteiras e investimentos; o administrador não tem acesso automático.
+- Compra parcelada: o resto dos centavos vai para a 1ª parcela; cada parcela conta como **despesa no mês da fatura** (mês do vencimento). A compra **não** mexe no saldo da carteira.
+- Fatura derivada (total, pago, em aberto, status aberta/fechada/parcialmente paga/paga/vencida/saldo credor); só o cabeçalho com as datas é gravado.
+- **Pagar fatura** cria um lançamento `card_payment` na carteira escolhida: reduz o saldo, mas é **neutro** no orçamento (não é despesa de novo). O vale-alimentação não paga fatura. Pagamento acima do valor em aberto é recusado; sem carteira, marca como pago sem mexer em saldo.
+- Fatura com pagamento trava valor/data/parcelas das compras nela; para corrigir, estorne o pagamento ou lance um estorno.
+
+Para atualizar um banco existente, rode as migrações `0011` a `0015`, em ordem (os saldos existentes não mudam; testado). Com isso, as migrações de proventos automáticos dos investimentos (antes previstas como `0011`/`0012`) passam a usar os próximos números livres.
 
 ## PWA
 

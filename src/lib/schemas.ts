@@ -252,3 +252,78 @@ export const totalValuationSchema = z.object({
   as_of: valuationDate,
   total_cents: z.string().regex(/^\d{1,12}$/, 'Informe o valor.').transform(Number),
 })
+
+// Cartões ---------------------------------------------------------------------------------------
+const day = z
+  .string()
+  .regex(/^\d{1,2}$/, 'Escolha o dia.')
+  .transform(Number)
+  .pipe(z.number().int().min(1, 'Escolha um dia de 1 a 31.').max(31, 'Escolha um dia de 1 a 31.'))
+
+/** Mesma regra do banco (cards_valid_cycle): dias diferentes; vencendo no mesmo mês, fecha até o dia 27. */
+export const isValidCardCycle = (closingDay: number, dueDay: number) =>
+  closingDay !== dueDay && !(dueDay > closingDay && closingDay > 27)
+
+/** Limite opcional: 0 (campo vazio) vira "sem limite". */
+const optionalLimit = orEmpty(z.string()).pipe(
+  z.string().regex(/^\d{0,12}$/, 'Valor inválido.').transform((v) => (v === '' || Number(v) === 0 ? null : Number(v))),
+)
+
+export const cardSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Dê um nome ao cartão.').max(60, 'Use no máximo 60 caracteres.'),
+    label: optionalText(40),
+    closing_day: day,
+    due_day: day,
+    limit_cents: optionalLimit,
+    default_wallet_id: orEmpty(optionalUuid),
+    visibility: z.enum(['private', 'shared']).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (!isValidCardCycle(v.closing_day, v.due_day)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['due_day'],
+        message: v.closing_day === v.due_day
+          ? 'O vencimento precisa ser em dia diferente do fechamento.'
+          : 'Vencendo no mesmo mês, o fechamento precisa ser até o dia 27 (em fevereiro os dois cairiam no dia 28).',
+      })
+    }
+  })
+
+const installments = z
+  .string()
+  .regex(/^\d{1,2}$/, 'Informe o número de parcelas.')
+  .transform(Number)
+  .pipe(z.number().int().min(1, 'Mínimo de 1 parcela.').max(60, 'Máximo de 60 parcelas.'))
+
+const optionalMonth = orEmpty(z.string()).pipe(
+  z.string().transform(emptyToNull).pipe(z.string().regex(/^\d{4}-\d{2}$/, 'Mês inválido.').nullable()),
+)
+
+export const cardPurchaseSchema = z
+  .object({
+    kind: z.enum(['purchase', 'refund'], { error: 'Escolha compra ou estorno.' }),
+    description: z.string().trim().min(1, 'Descreva a compra.').max(200, 'Use no máximo 200 caracteres.'),
+    amount_cents: amountCents,
+    installments_count: orEmpty(z.string()).pipe(z.string().transform((v) => (v === '' ? '1' : v))).pipe(installments),
+    purchased_on: isoDate,
+    category_id: orEmpty(optionalUuid),
+    first_invoice_month: optionalMonth,
+    note: orEmpty(optionalNote),
+  })
+  .superRefine((v, ctx) => {
+    if (v.kind === 'refund' && v.installments_count !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['installments_count'], message: 'Estorno é sempre de uma vez.' })
+    }
+    if (v.amount_cents < v.installments_count) {
+      ctx.addIssue({ code: 'custom', path: ['amount_cents'], message: 'Cada parcela precisa ter pelo menos R$ 0,01.' })
+    }
+  })
+
+export const cardPaymentSchema = z.object({
+  amount_cents: amountCents,
+  paid_on: isoDate,
+  wallet_id: orEmpty(optionalUuid),
+  note: orEmpty(optionalNote),
+})
