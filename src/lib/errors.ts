@@ -42,6 +42,22 @@ const messages: Record<string, string> = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.',
   'User already registered': 'Este e-mail já tem cadastro. Entre ou use outro e-mail.',
+  // Recuperação de senha (códigos estáveis do Supabase Auth, vindos em `error.code`)
+  same_password: 'A nova senha precisa ser diferente da senha atual.',
+  weak_password: 'Essa senha é fraca ou fácil de adivinhar. Escolha outra, mais longa e variada.',
+  over_email_send_rate_limit: 'Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos e peça o link de novo.',
+  over_request_rate_limit: 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+  session_not_found: 'O link de redefinição expirou. Peça um novo.',
+  'Auth session missing': 'O link de redefinição expirou. Peça um novo.',
+  'For security purposes, you can only request this after': 'Por segurança, aguarde alguns segundos antes de pedir outro link.',
+}
+
+function codeOf(error: unknown): string {
+  if (typeof error === 'object' && error && 'code' in error) {
+    const code = (error as { code: unknown }).code
+    if (typeof code === 'string') return code
+  }
+  return ''
 }
 
 function messageOf(error: unknown): string {
@@ -51,6 +67,8 @@ function messageOf(error: unknown): string {
 }
 
 export function friendlyError(error: unknown): string {
+  const code = codeOf(error)
+  if (code && code in messages) return messages[code]!
   const raw = messageOf(error)
   for (const [code, text] of Object.entries(messages)) {
     if (raw.includes(code)) return text

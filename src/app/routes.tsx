@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { AccountPage } from '@/features/account/AccountPage'
+import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { PublicOnly, RequireAuth, RequireFamily } from '@/features/auth/guards'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -27,6 +29,11 @@ export function AppRoutes() {
     <>
       <ScrollToTop />
     <Routes>
+      {/* Recuperação de senha: fora dos guardas. O link do e-mail cria uma sessão de recuperação; se
+          estas rotas ficassem em PublicOnly, essa sessão mandaria a pessoa para o painel sem trocar a senha. */}
+      <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+      <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+
       <Route element={<PublicOnly />}>
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="/cadastro" element={<SignUpPage />} />

@@ -14,7 +14,9 @@ export function LoginPage() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const state = location.state as { from?: string; notice?: string } | null
+  const from = state?.from ?? '/'
+  const notice = state?.notice
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [pending, setPending] = useState(false)
@@ -50,8 +52,16 @@ export function LoginPage() {
       }
     >
       <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-5">
+        {notice && <Notice tone="success">{notice}</Notice>}
         <TextField label="E-mail" name="email" type="email" autoComplete="email" inputMode="email" error={errors.email} />
-        <TextField label="Senha" name="password" type="password" autoComplete="current-password" error={errors.password} />
+        <div className="space-y-2">
+          <TextField label="Senha" name="password" type="password" autoComplete="current-password" error={errors.password} />
+          <p className="text-right text-sm">
+            <Link to="/esqueci-senha" className="font-medium text-ledger hover:underline">
+              Esqueci minha senha
+            </Link>
+          </p>
+        </div>
         {formError && <Notice tone="error">{formError}</Notice>}
         <Button type="submit" loading={pending} className="w-full">
           Entrar
