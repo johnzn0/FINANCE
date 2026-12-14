@@ -8,6 +8,7 @@ import { friendlyError } from '@/lib/errors'
 import { parseForm, profileNameSchema } from '@/lib/schemas'
 import type { FieldErrors } from '@/lib/schemas'
 import { useProfile, useUpdateProfileName } from './hooks'
+import { ThemePicker } from './ThemePicker'
 
 export function AccountPage() {
   const { user, signOut } = useAuth()
@@ -46,6 +47,10 @@ export function AccountPage() {
           Salvar nome
         </Button>
       </form>
+
+      <div className="mt-12 border-t border-reef pt-6">
+        <ThemePicker />
+      </div>
 
       <div className="mt-12 border-t border-reef pt-6">
         {signOutError && <div className="mb-3"><Notice tone="error">{signOutError}</Notice></div>}

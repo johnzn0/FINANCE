@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 
 export const controlClass =
   'block w-full min-h-11 rounded-field border bg-harbor px-3.5 text-foam placeholder:text-fog/60 transition-colors ' +
-  'border-reef hover:border-fog/50 focus-visible:border-ledger aria-[invalid=true]:border-coral'
+  'border-reef hover:border-fog/50 focus-visible:border-accent aria-[invalid=true]:border-coral'
 
 interface Shared {
   label: string

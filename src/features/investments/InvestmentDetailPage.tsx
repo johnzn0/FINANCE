@@ -42,7 +42,7 @@ export function InvestmentDetailPage() {
     return (
       <div className="space-y-4">
         <p className="text-fog">Este investimento não existe, foi arquivado ou você não tem acesso a ele.</p>
-        <Link to="/investimentos" className="font-medium text-ledger hover:underline">Voltar para Investimentos</Link>
+        <Link to="/investimentos" className="font-medium text-accent hover:underline">Voltar para Investimentos</Link>
       </div>
     )
   }

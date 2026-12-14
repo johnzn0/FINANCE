@@ -35,7 +35,7 @@ export function ForgotPasswordPage() {
   }
 
   const footer = (
-    <Link to="/entrar" className="font-medium text-ledger hover:underline">
+    <Link to="/entrar" className="font-medium text-accent hover:underline">
       Voltar para entrar
     </Link>
   )

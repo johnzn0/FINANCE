@@ -13,11 +13,12 @@ interface Props {
 
 export function TransactionRow({ transaction: t, walletName, categoryName, onSelect }: Props) {
   const inflow = isInflow(t)
+  const note = t.note?.trim()
   const amount = (
     <span
       className={cn(
         'font-display text-lg font-medium tabular-nums',
-        isNeutral(t) ? 'text-sky' : inflow ? 'text-ledger' : 'text-foam',
+        isNeutral(t) ? 'text-sky' : inflow ? 'text-ledger' : 'text-coral',
       )}
     >
       {inflow ? '+' : '−'}
@@ -32,6 +33,7 @@ export function TransactionRow({ transaction: t, walletName, categoryName, onSel
           {categoryName ?? (isNeutral(t) ? kindText[t.kind] : 'Sem categoria')} · {walletName}
           {t.occurredOn > todayISO() && ' · agendado'}
         </p>
+        {note && <p className="line-clamp-2 break-words text-sm text-fog">{note}</p>}
       </div>
       {amount}
     </>

@@ -2,7 +2,12 @@
 @import '@fontsource-variable/bricolage-grotesque/index.css';
 @import '@fontsource-variable/instrument-sans/index.css';
 
-/* Identidade: azul-marinho profundo, verde "razão contábil" e neutros frios. Tema escuro é o único tema. */
+/*
+ * Identidade: azul-marinho profundo, verde "razão contábil" e neutros frios.
+ * Três temas: escuro (padrão, abaixo), branco e rosa. Os temas claros só redefinem os MESMOS tokens,
+ * então nenhum componente muda de classe. Verde (ledger) e vermelho (coral) são reservados ao dinheiro;
+ * a interface (botões, foco, abas, links) usa accent.
+ */
 @theme {
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
@@ -19,10 +24,51 @@
   --color-sky: #7aa7ff;
   --color-sand: #d8c9a3;
   --color-coral: #f58a7a;
+  --color-accent: #3fdb9a;
+  --color-accent-deep: #2bb87d;
+  --color-accent-ink: #04281a;
 
   --radius-sheet: 1.5rem;
   --radius-row: 0.875rem;
   --radius-field: 0.75rem;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-abyss: #f3f6fb;
+  --color-harbor: #ffffff;
+  --color-tide: #e8eef6;
+  --color-reef: #cbd5e3;
+  --color-foam: #0e1b2f;
+  --color-fog: #4f5f77;
+  --color-ledger: #0a7a50;
+  --color-ledger-deep: #08623f;
+  --color-ledger-ink: #ffffff;
+  --color-coral: #bf3326;
+  --color-sky: #2c5bcc;
+  --color-sand: #7a6320;
+  --color-accent: #0a7a50;
+  --color-accent-deep: #08623f;
+  --color-accent-ink: #ffffff;
+}
+
+html[data-theme='pink'] {
+  color-scheme: light;
+  --color-abyss: #fdeef4;
+  --color-harbor: #fff8fb;
+  --color-tide: #fbe3ed;
+  --color-reef: #efc3d4;
+  --color-foam: #3b1030;
+  --color-fog: #7a4566;
+  --color-ledger: #087046;
+  --color-ledger-deep: #065a38;
+  --color-ledger-ink: #ffffff;
+  --color-coral: #b72d20;
+  --color-sky: #5b3fc4;
+  --color-sand: #7a5a20;
+  --color-accent: #b8226f;
+  --color-accent-deep: #8f1a56;
+  --color-accent-ink: #ffffff;
 }
 
 @layer base {
@@ -41,11 +87,11 @@
     @apply font-display tracking-tight;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ledger);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--color-ledger) 35%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
   }
 }
 

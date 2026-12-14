@@ -12,7 +12,8 @@ import { useWallets } from '@/features/wallets/hooks'
 import { WalletRow } from '@/features/wallets/WalletRow'
 import { currentMonth, formatDateBR, monthName } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
-import { formatCents } from '@/lib/money'
+import { cn } from '@/lib/cn'
+import { balanceTone, formatCents } from '@/lib/money'
 import type { Wallet } from '@/types/domain'
 import { LedgerStrip } from './LedgerStrip'
 
@@ -54,7 +55,7 @@ export function DashboardPage() {
         <h1 id="total" className="sr-only">
           Saldo consolidado
         </h1>
-        <p className="font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{wallets.data ? formatCents(sum(list)) : '—'}</p>
+        <p className={cn('font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl', wallets.data && balanceTone(sum(list)))}>{wallets.data ? formatCents(sum(list)) : '—'}</p>
         <p className="mt-2 max-w-prose text-sm text-fog">
           Soma das suas carteiras, só para visualização. O vale-alimentação continua separado do dinheiro da conta.
         </p>
@@ -68,16 +69,16 @@ export function DashboardPage() {
           <section className="mt-10 grid gap-6 sm:grid-cols-2">
             <div>
               <h2 className="text-sm font-medium text-fog">Em conta e dinheiro</h2>
-              <p className="mt-1 font-display text-2xl font-medium tabular-nums">{formatCents(sum(accounts))}</p>
+              <p className={cn('mt-1 font-display text-2xl font-medium tabular-nums', balanceTone(sum(accounts)))}>{formatCents(sum(accounts))}</p>
             </div>
             <div>
               <h2 className="text-sm font-medium text-fog">Vale-alimentação</h2>
               {vouchers.length > 0 ? (
-                <p className="mt-1 font-display text-2xl font-medium tabular-nums">{formatCents(sum(vouchers))}</p>
+                <p className={cn('mt-1 font-display text-2xl font-medium tabular-nums', balanceTone(sum(vouchers)))}>{formatCents(sum(vouchers))}</p>
               ) : (
                 <p className="mt-1 text-sm text-fog">
                   Nenhum cadastrado.{' '}
-                  <Link to="/carteiras" className="font-medium text-ledger hover:underline">
+                  <Link to="/carteiras" className="font-medium text-accent hover:underline">
                     Adicionar em Carteiras
                   </Link>
                 </p>
@@ -100,7 +101,7 @@ export function DashboardPage() {
                   </div>
                   <div>
                     <p className="text-sm text-fog">Despesas</p>
-                    <p className="font-display text-2xl font-medium tabular-nums">{formatCents(expense)}</p>
+                    <p className="font-display text-2xl font-medium tabular-nums text-coral">{formatCents(expense)}</p>
                     {cardExpense !== 0 && <p className="text-sm text-fog">{formatCents(cardExpense)} no cartão</p>}
                   </div>
                 </div>
@@ -116,7 +117,7 @@ export function DashboardPage() {
                   <>
                     <div className="mt-8 flex items-baseline justify-between">
                       <h3 className="text-base font-semibold">Últimas movimentações</h3>
-                      <Link to="/historico" className="text-sm font-medium text-ledger hover:underline">
+                      <Link to="/historico" className="text-sm font-medium text-accent hover:underline">
                         Ver histórico
                       </Link>
                     </div>
@@ -135,7 +136,7 @@ export function DashboardPage() {
             <div className="flex items-baseline justify-between">
               <h2 id="cartoes" className="text-lg font-semibold">Cartões</h2>
               {activeCards.length > 0 && (
-                <Link to="/cartoes" className="text-sm font-medium text-ledger hover:underline">
+                <Link to="/cartoes" className="text-sm font-medium text-accent hover:underline">
                   Ver todos
                 </Link>
               )}
@@ -144,7 +145,7 @@ export function DashboardPage() {
             {cards.data && activeCards.length === 0 && (
               <p className="mt-2 text-sm text-fog">
                 Nenhum cartão cadastrado.{' '}
-                <Link to="/cartoes" className="font-medium text-ledger hover:underline">
+                <Link to="/cartoes" className="font-medium text-accent hover:underline">
                   Adicionar em Cartões
                 </Link>
               </p>
@@ -176,7 +177,7 @@ export function DashboardPage() {
           <section className="mt-10">
             <div className="flex items-baseline justify-between">
               <h2 className="text-lg font-semibold">Carteiras</h2>
-              <Link to="/carteiras" className="text-sm font-medium text-ledger hover:underline">
+              <Link to="/carteiras" className="text-sm font-medium text-accent hover:underline">
                 Ver todas
               </Link>
             </div>

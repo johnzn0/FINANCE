@@ -74,10 +74,12 @@ export interface FakeState {
   card_purchases: Row[]
   card_installments: Row[]
   card_invoice_payments: Row[]
+  investments: Row[]
+  investment_positions: Row[]
   rpcCalls: Array<{ name: string; args: Row }>
 }
 
-export function seed(opts: { withCard?: boolean } = {}): FakeState {
+export function seed(opts: { withCard?: boolean; visual?: boolean } = {}): FakeState {
   seq = 100
   const s: FakeState = {
     profiles: [{ id: ids.user, display_name: 'Ana Souza' }],
@@ -105,6 +107,8 @@ export function seed(opts: { withCard?: boolean } = {}): FakeState {
     card_purchases: [],
     card_installments: [],
     card_invoice_payments: [],
+    investments: [],
+    investment_positions: [],
     rpcCalls: [],
   }
   if (opts.withCard) {
@@ -114,6 +118,18 @@ export function seed(opts: { withCard?: boolean } = {}): FakeState {
     s.card_invoices.push({ id: ids.invJan, card_id: ids.card, reference_month: '2027-01-01', ...cycle(card, '2027-01') })
     addPurchase(s, card, { description: 'Farmácia', purchased_on: '2026-11-10', total_cents: 30000, installments_count: 1, category_id: ids.catCasa, kind: 'purchase' })
     addPurchase(s, card, { description: 'Geladeira', purchased_on: '2026-11-30', total_cents: 200000, installments_count: 10, category_id: ids.catCasa, kind: 'purchase' })
+  }
+  if (opts.visual) {
+    // Conferência visual: observações, um saldo negativo, uma transferência e um investimento.
+    s.transactions[1]!.note = 'Pão e café para a semana inteira, dividido com a Bia (ela me paga no sábado).'
+    s.wallets.push({ id: '00000000-0000-4000-8000-00000000a003', family_id: ids.family, name: 'Dinheiro', kind: 'cash', visibility: 'private', owner_id: ids.user, archived_at: null, created_at: '2026-01-03T00:00:00Z' })
+    s.transactions.push(
+      { id: uuid(), wallet_id: '00000000-0000-4000-8000-00000000a003', kind: 'expense', amount_cents: 4500, description: 'Feira', note: 'Faltou troco', category_id: ids.catMercado, occurred_on: '2026-12-12', transfer_group_id: null, created_by: ids.user, created_at: '2026-12-12T12:00:00Z' },
+      { id: uuid(), wallet_id: ids.conta, kind: 'investment_out', amount_cents: 50000, description: 'Aporte no Tesouro Selic', note: null, category_id: null, occurred_on: '2026-12-05', transfer_group_id: null, created_by: ids.user, created_at: '2026-12-05T12:00:00Z' },
+    )
+    const inv = '00000000-0000-4000-8000-0000000000b1'
+    s.investments.push({ id: inv, family_id: ids.family, name: 'Tesouro Selic 2029', ticker: null, category: 'treasury', institution: 'Tesouro Direto', visibility: 'private', owner_id: ids.user, holder_id: ids.user, valuation_mode: 'total_value', contracted_rate_pct: null, index_kind: null, maturity_on: '2029-03-01', notes: null, archived_at: null })
+    s.investment_positions.push({ investment_id: inv, quantity: '0', cost_basis_cents: 50000, capital_in_cents: 50000, capital_out_cents: 0, amortization_cents: 0, realized_result_cents: 0, income_received_cents: 0, movements_count: 1, avg_price_cents: null, valuation_as_of: '2026-12-10', market_value_cents: 50420 })
   }
   return s
 }
@@ -210,7 +226,7 @@ function table(s: FakeState, name: string): Row[] | null {
     case 'card_summaries': return cardSummaries(s)
     case 'card_expense_entries': return expenseEntries(s)
     case 'wallet_balances': return walletBalances(s)
-    case 'investments': case 'investment_positions': case 'investment_members': return []
+    case 'investment_members': case 'investment_movements': return []
     default: return (s as unknown as Record<string, Row[]>)[name] ?? null
   }
 }

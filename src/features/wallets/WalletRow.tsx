@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn'
-import { formatCents } from '@/lib/money'
+import { balanceTone, formatCents } from '@/lib/money'
 import type { Wallet } from '@/types/domain'
 import { kindColor, kindLabel, visibilityLabel } from './labels'
 
@@ -13,7 +13,7 @@ export function WalletRow({ wallet }: { wallet: Wallet }) {
           {kindLabel[wallet.kind]} · {visibilityLabel(wallet)}
         </p>
       </div>
-      <p className={cn('font-display text-lg font-medium tabular-nums', wallet.balanceCents < 0 && 'text-coral')}>{formatCents(wallet.balanceCents)}</p>
+      <p className={cn('font-display text-lg font-medium tabular-nums', balanceTone(wallet.balanceCents))}>{formatCents(wallet.balanceCents)}</p>
     </li>
   )
 }

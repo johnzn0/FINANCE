@@ -9,6 +9,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>AO Finance</title>
+    <!-- Aplica o tema salvo antes da primeira pintura (sem piscar o escuro). Mesma lógica de src/lib/theme.ts. -->
+    <script>
+      try {
+        var t = localStorage.getItem('ao-finance:theme')
+        if (t === 'light' || t === 'pink') {
+          document.documentElement.dataset.theme = t
+          document.documentElement.style.colorScheme = 'light'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'light' ? '#f3f6fb' : '#fdeef4')
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

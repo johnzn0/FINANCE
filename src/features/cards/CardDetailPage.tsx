@@ -41,7 +41,7 @@ export function CardDetailPage() {
     return (
       <div className="space-y-4">
         <p className="text-fog">Este cartão não existe ou você não tem acesso a ele.</p>
-        <Link to="/cartoes" className="font-medium text-ledger hover:underline">Voltar para Cartões</Link>
+        <Link to="/cartoes" className="font-medium text-accent hover:underline">Voltar para Cartões</Link>
       </div>
     )
   }

@@ -36,7 +36,7 @@ function InviteBox({ familyId }: { familyId: string }) {
           <div className="flex items-center gap-2 rounded-field border border-reef bg-harbor py-1.5 pl-4 pr-1.5">
             <code className="select-all font-display text-lg tracking-wider">{code}</code>
             <Button variant="ghost" className="min-h-9 px-3" onClick={() => void copy()} aria-label="Copiar código">
-              {copied ? <Check className="size-4 text-ledger" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+              {copied ? <Check className="size-4 text-accent" aria-hidden /> : <Copy className="size-4" aria-hidden />}
               {copied ? 'Copiado' : 'Copiar'}
             </Button>
           </div>
@@ -62,10 +62,10 @@ function PermissionSwitch({ checked, disabled, onChange, label }: { checked: boo
       onClick={() => onChange(!checked)}
       className={cn(
         'relative h-7 w-12 shrink-0 rounded-full border transition-colors disabled:opacity-50',
-        checked ? 'border-ledger bg-ledger' : 'border-reef bg-tide',
+        checked ? 'border-accent bg-accent' : 'border-reef bg-tide',
       )}
     >
-      <span className={cn('absolute top-0.5 size-5 rounded-full transition-all', checked ? 'left-[1.5rem] bg-ledger-ink' : 'left-0.5 bg-fog')} />
+      <span className={cn('absolute top-0.5 size-5 rounded-full transition-all', checked ? 'left-[1.5rem] bg-accent-ink' : 'left-0.5 bg-fog')} />
     </button>
   )
 }
