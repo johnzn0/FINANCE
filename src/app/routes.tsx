@@ -7,6 +7,9 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { PublicOnly, RequireAuth, RequireFamily } from '@/features/auth/guards'
 import { SignUpPage } from '@/features/auth/SignUpPage'
+import { CardDetailPage } from '@/features/cards/CardDetailPage'
+import { CardsPage } from '@/features/cards/CardsPage'
+import { InvoicePage } from '@/features/cards/InvoicePage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { InvestmentDetailPage } from '@/features/investments/InvestmentDetailPage'
 import { InvestmentsPage } from '@/features/investments/InvestmentsPage'
@@ -48,6 +51,9 @@ export function AppRoutes() {
             <Route path="/carteiras" element={<WalletsPage />} />
             <Route path="/investimentos" element={<InvestmentsPage />} />
             <Route path="/investimentos/:id" element={<InvestmentDetailPage />} />
+            <Route path="/cartoes" element={<CardsPage />} />
+            <Route path="/cartoes/:id" element={<CardDetailPage />} />
+            <Route path="/cartoes/:id/faturas/:month" element={<InvoicePage />} />
             <Route path="/familia" element={<FamilyPage />} />
             <Route path="/conta" element={<AccountPage />} />
           </Route>

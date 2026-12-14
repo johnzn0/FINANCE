@@ -1,4 +1,4 @@
-import { History, House, Plus, TrendingUp, Users, UserRound, Wallet } from 'lucide-react'
+import { CreditCard, History, House, Plus, TrendingUp, Users, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { AccountMenu } from './AccountMenu'
@@ -18,12 +18,13 @@ const items = [
   { to: '/historico', label: 'Histórico', icon: History, end: false },
   { to: '/carteiras', label: 'Carteiras', icon: Wallet, end: false },
   { to: '/investimentos', label: 'Investimentos', icon: TrendingUp, end: false },
+  { to: '/cartoes', label: 'Cartões', icon: CreditCard, end: false },
   { to: '/familia', label: 'Família', icon: Users, end: false },
   { to: '/conta', label: 'Conta', icon: UserRound, end: false },
 ]
 
 const mobileLeft = items.slice(0, 2)
-const mobileRight = items.slice(2, 4) // Carteiras e Investimentos; Família e Conta ficam no menu do avatar
+const mobileRight = items.slice(2, 4) // Carteiras e Investimentos; Cartões, Família e Conta ficam no menu do avatar
 
 function MobileTab({ to, label, icon: Icon, end }: (typeof items)[number]) {
   return (

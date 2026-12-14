@@ -44,7 +44,7 @@ npx supabase db push
 |---|---|
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | verifica tipos e gera o build de produção (com service worker) |
-| `npm test` | 257 testes: unidade/interface (116) **e** banco (141: RLS, RPCs, saldos, auditoria, cartões) |
+| `npm test` | 282 testes: unidade/interface (141) **e** banco (141: RLS, RPCs, saldos, auditoria, cartões) |
 | `npm run test:db` | só os testes do banco |
 | `npm run typecheck` | TypeScript (app e testes do banco) |
 
@@ -141,7 +141,9 @@ Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `00
 
 ## Módulo de Cartão de Crédito (em andamento)
 
-Plano em `docs/cartoes/etapa-1-analise-e-plano.md`. Etapa 1 (plano) e **Etapa 2 (banco, migrações `0011`–`0015`)** feitas; interface na Etapa 3.
+Plano em `docs/cartoes/etapa-1-analise-e-plano.md`. Etapa 1 (plano), **Etapa 2 (banco, migrações `0011`–`0015`)** e **Etapa 3 (interface)** feitas; testes E2E com axe, revisão de segurança e documentação final na Etapa 4.
+
+Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avatar), **tela do cartão** (`/cartoes/:id`: fatura aberta, próximo vencimento, limite disponível, faturas por mês, participantes, arquivar) e **fatura** (`/cartoes/:id/faturas/AAAA-MM`: compras e parcelas, pagamentos, *Pagar fatura* com confirmação e *Estornar*). A nova compra mostra a prévia das parcelas e dos meses (calculada pelo banco) antes de salvar. No **Histórico**, as parcelas aparecem como despesa no vencimento da fatura, marcadas como "Cartão · n/N" (filtro *Cartão*), e o pagamento aparece como "Pagamento de fatura" (neutro). O **Painel** soma as parcelas do mês às despesas e mostra, por cartão, a fatura aberta e o próximo vencimento.
 
 - Cartão privado ou compartilhado (`view`/`edit`/`manage`), como carteiras e investimentos; o administrador não tem acesso automático.
 - Compra parcelada: o resto dos centavos vai para a 1ª parcela; cada parcela conta como **despesa no mês da fatura** (mês do vencimento). A compra **não** mexe no saldo da carteira.

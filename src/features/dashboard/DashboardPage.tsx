@@ -2,12 +2,15 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useProfile } from '@/features/account/hooks'
+import { useCards, useMonthCardEntries } from '@/features/cards/hooks'
+import { openMonthText, statusLabel } from '@/features/cards/labels'
 import { useCategories, useMonthTransactions } from '@/features/transactions/hooks'
 import { useNewTransaction } from '@/features/transactions/sheetContext'
+import { monthTotals } from '@/features/transactions/totals'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { useWallets } from '@/features/wallets/hooks'
 import { WalletRow } from '@/features/wallets/WalletRow'
-import { currentMonth, monthName } from '@/lib/dates'
+import { currentMonth, formatDateBR, monthName } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
 import { formatCents } from '@/lib/money'
 import type { Wallet } from '@/types/domain'
@@ -22,6 +25,8 @@ export function DashboardPage() {
   const month = currentMonth()
   const monthTx = useMonthTransactions(month)
   const categories = useCategories()
+  const cardEntries = useMonthCardEntries(month)
+  const cards = useCards()
 
   const list = wallets.data ?? []
   const vouchers = list.filter((w) => w.kind === 'meal_voucher')
@@ -29,8 +34,9 @@ export function DashboardPage() {
   const firstName = profile.data?.displayName.split(' ')[0]
 
   const txs = monthTx.data ?? []
-  const income = txs.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amountCents, 0)
-  const expense = txs.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amountCents, 0)
+  // Despesas = carteiras + parcelas de cartão do mês da fatura; o pagamento da fatura é neutro.
+  const { income, expense, cardExpense } = monthTotals(txs, cardEntries.data ?? [])
+  const activeCards = (cards.data ?? []).filter((c) => !c.archived)
   const walletName = new Map(list.map((w) => [w.id, w.name]))
   const categoryName = new Map((categories.data ?? []).map((c) => [c.id, c.name]))
 
@@ -84,6 +90,7 @@ export function DashboardPage() {
               {monthName(month)}
             </h2>
             {monthTx.isError && <div className="mt-3"><Notice tone="error">{friendlyError(monthTx.error)}</Notice></div>}
+            {cardEntries.isError && <div className="mt-3"><Notice tone="error">{friendlyError(cardEntries.error)}</Notice></div>}
             {monthTx.data && (
               <>
                 <div className="mt-3 grid grid-cols-2 gap-6">
@@ -94,10 +101,11 @@ export function DashboardPage() {
                   <div>
                     <p className="text-sm text-fog">Despesas</p>
                     <p className="font-display text-2xl font-medium tabular-nums">{formatCents(expense)}</p>
+                    {cardExpense !== 0 && <p className="text-sm text-fog">{formatCents(cardExpense)} no cartão</p>}
                   </div>
                 </div>
 
-                {txs.length === 0 ? (
+                {txs.length === 0 && (cardEntries.data?.length ?? 0) === 0 ? (
                   <div className="mt-6 rounded-sheet border border-reef bg-harbor p-6 text-center">
                     <p className="text-fog">Nenhum lançamento neste mês ainda.</p>
                     <div className="mt-4">
@@ -120,6 +128,48 @@ export function DashboardPage() {
                   </>
                 )}
               </>
+            )}
+          </section>
+
+          <section className="mt-10" aria-labelledby="cartoes">
+            <div className="flex items-baseline justify-between">
+              <h2 id="cartoes" className="text-lg font-semibold">Cartões</h2>
+              {activeCards.length > 0 && (
+                <Link to="/cartoes" className="text-sm font-medium text-ledger hover:underline">
+                  Ver todos
+                </Link>
+              )}
+            </div>
+            {cards.isError && <div className="mt-3"><Notice tone="error">{friendlyError(cards.error)}</Notice></div>}
+            {cards.data && activeCards.length === 0 && (
+              <p className="mt-2 text-sm text-fog">
+                Nenhum cartão cadastrado.{' '}
+                <Link to="/cartoes" className="font-medium text-ledger hover:underline">
+                  Adicionar em Cartões
+                </Link>
+              </p>
+            )}
+            {activeCards.length > 0 && (
+              <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
+                {activeCards.map((c) => (
+                  <li key={c.id}>
+                    <Link to={`/cartoes/${c.id}`} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-tide/50">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium">{c.name}</p>
+                        <p className="truncate text-sm text-fog">
+                          {c.summary.nextDue
+                            ? `Próximo vencimento ${formatDateBR(c.summary.nextDue.dueOn)} · ${formatCents(c.summary.nextDue.dueCents)} · ${statusLabel[c.summary.nextDue.status]}`
+                            : 'Nada a pagar'}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-fog">Aberta ({openMonthText(c.summary.openMonth)})</p>
+                        <p className="font-display text-lg font-medium tabular-nums">{formatCents(c.summary.openTotalCents)}</p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 

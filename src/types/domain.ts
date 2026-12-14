@@ -28,7 +28,10 @@ export interface Wallet {
   canWrite: boolean
 }
 
-export type TransactionKind = 'income' | 'expense' | 'transfer_in' | 'transfer_out' | 'investment_out' | 'investment_in'
+export type TransactionKind =
+  | 'income' | 'expense' | 'transfer_in' | 'transfer_out' | 'investment_out' | 'investment_in'
+  /** Pagamento de fatura de cartão: sai da carteira, mas é neutro no orçamento (as parcelas já contaram). */
+  | 'card_payment'
 
 export interface Category {
   id: string
@@ -112,4 +115,113 @@ export interface InvestmentMovement {
 export interface InvestmentMember {
   userId: string
   permission: InvestmentPermission
+}
+
+// Cartões de crédito ----------------------------------------------------------------------------
+export type CardPermission = 'view' | 'edit' | 'manage'
+export type CardPurchaseKind = 'purchase' | 'refund'
+export type InvoiceStatus = 'open' | 'closed' | 'partially_paid' | 'paid' | 'overdue' | 'credit' | 'empty'
+
+/** Tudo derivado no banco (view card_summaries); nada disto é gravado. */
+export interface CardSummary {
+  outstandingCents: number
+  /** Nulo sem limite cadastrado; pode ser negativo (compra acima do limite é aceita). */
+  availableCents: number | null
+  /** Fatura aberta hoje: mês "AAAA-MM", datas e total (0 se ainda não há compras nela). */
+  openMonth: string
+  openClosingOn: string
+  openDueOn: string
+  openTotalCents: number
+  /** Fatura mais antiga ainda com valor em aberto (pode ser a aberta). */
+  nextDue: { month: string; dueOn: string; dueCents: number; status: InvoiceStatus } | null
+}
+
+export interface Card {
+  id: string
+  familyId: string
+  name: string
+  label: string | null
+  closingDay: number
+  dueDay: number
+  limitCents: number | null
+  visibility: WalletVisibility
+  ownerId: string | null
+  defaultWalletId: string | null
+  archived: boolean
+  /** 1 ver · 2 editar · 3 gerenciar. */
+  accessLevel: 1 | 2 | 3
+  summary: CardSummary
+}
+
+export interface CardInvoice {
+  id: string
+  cardId: string
+  /** "AAAA-MM": mês do vencimento. */
+  month: string
+  closingOn: string
+  dueOn: string
+  totalCents: number
+  chargesCents: number
+  creditsCents: number
+  paidCents: number
+  dueCents: number
+  status: InvoiceStatus
+  isOverdue: boolean
+  installmentsCount: number
+}
+
+/** Uma parcela (ou estorno) no mês da fatura: é assim que a compra vira despesa. */
+export interface CardExpenseEntry {
+  id: string
+  purchaseId: string
+  cardId: string
+  kind: CardPurchaseKind
+  description: string
+  categoryId: string | null
+  purchasedOn: string
+  note: string | null
+  number: number
+  count: number
+  /** Sempre positivo; estorno reduz a despesa. */
+  amountCents: number
+  invoiceId: string
+  month: string
+  /** Data em que a parcela conta: o vencimento da fatura. */
+  entryOn: string
+}
+
+export interface CardPurchase {
+  id: string
+  cardId: string
+  kind: CardPurchaseKind
+  description: string
+  categoryId: string | null
+  purchasedOn: string
+  totalCents: number
+  installmentsCount: number
+  firstInvoiceMonth: string
+  note: string | null
+  canceled: boolean
+}
+
+export interface CardPayment {
+  id: string
+  invoiceId: string
+  walletId: string | null
+  amountCents: number
+  paidOn: string
+  note: string | null
+}
+
+export interface PreviewInstallment {
+  number: number
+  amountCents: number
+  month: string
+  closingOn: string
+  dueOn: string
+}
+
+export interface CardMember {
+  userId: string
+  permission: CardPermission
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 
-/** Menu do avatar (celular): Família e Conta, que saíram da barra inferior para dar lugar a Investimentos. */
+/** Menu do avatar (celular): Cartões, Família e Conta, que saíram da barra inferior para dar lugar a Investimentos. */
 export function AccountMenu({ initial }: { initial: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -38,7 +38,8 @@ export function AccountMenu({ initial }: { initial: string }) {
         {initial}
       </button>
       {open && (
-        <nav aria-label="Conta e família" className="absolute right-0 top-12 z-30 w-44 rounded-row border border-reef bg-harbor p-1.5">
+        <nav aria-label="Mais opções" className="absolute right-0 top-12 z-30 w-44 rounded-row border border-reef bg-harbor p-1.5">
+          <NavLink to="/cartoes" className={item}>Cartões</NavLink>
           <NavLink to="/familia" className={item}>Família</NavLink>
           <NavLink to="/conta" className={item}>Conta</NavLink>
         </nav>

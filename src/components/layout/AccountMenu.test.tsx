@@ -14,13 +14,14 @@ const renderMenu = () =>
   )
 
 describe('AccountMenu', () => {
-  it('começa fechado e abre com Família e Conta', () => {
+  it('começa fechado e abre com Cartões, Família e Conta', () => {
     renderMenu()
     const button = screen.getByRole('button', { name: 'Menu da conta' })
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('link', { name: 'Família' })).not.toBeInTheDocument()
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name: 'Cartões' })).toHaveAttribute('href', '/cartoes')
     expect(screen.getByRole('link', { name: 'Família' })).toHaveAttribute('href', '/familia')
     expect(screen.getByRole('link', { name: 'Conta' })).toHaveAttribute('href', '/conta')
   })
