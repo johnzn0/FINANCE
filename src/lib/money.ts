@@ -17,3 +17,8 @@ export function centsFromInput(text: string): number {
   const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12)
   return digits ? Number(digits) : 0
 }
+
+/** Cor de um saldo: verde se positivo, vermelho se negativo, cor normal no zero. */
+export function balanceTone(cents: number): 'text-ledger' | 'text-coral' | 'text-foam' {
+  return cents > 0 ? 'text-ledger' : cents < 0 ? 'text-coral' : 'text-foam'
+}

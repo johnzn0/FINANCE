@@ -101,7 +101,7 @@ export function HistoryPage() {
         </div>
         <div>
           <p className="text-sm text-fog">Despesas</p>
-          <p className="font-display text-2xl font-medium tabular-nums">{formatCents(totals.expense)}</p>
+          <p className="font-display text-2xl font-medium tabular-nums text-coral">{formatCents(totals.expense)}</p>
         </div>
       </div>
 

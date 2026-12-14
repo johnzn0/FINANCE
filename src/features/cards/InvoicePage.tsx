@@ -92,7 +92,7 @@ export function InvoicePage() {
     return (
       <div className="space-y-4">
         <p className="text-fog">Esta fatura não existe ou você não tem acesso a ela.</p>
-        <Link to={card ? `/cartoes/${card.id}` : '/cartoes'} className="font-medium text-ledger hover:underline">Voltar</Link>
+        <Link to={card ? `/cartoes/${card.id}` : '/cartoes'} className="font-medium text-accent hover:underline">Voltar</Link>
       </div>
     )
   }

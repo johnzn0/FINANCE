@@ -204,7 +204,7 @@ function Form({ investment, onClose }: { investment?: Investment | undefined; on
       {!editing && (
         <div className="space-y-5 rounded-row border border-reef p-4">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
-            <input type="checkbox" checked={hasPosition} onChange={(e) => setHasPosition(e.target.checked)} className="size-5 accent-[var(--color-ledger)]" />
+            <input type="checkbox" checked={hasPosition} onChange={(e) => setHasPosition(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
             Já tenho este investimento
           </label>
           {hasPosition && (

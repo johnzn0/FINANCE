@@ -28,3 +28,34 @@ describe('TransactionRow', () => {
     expect(screen.getByText(/\+/)).toBeInTheDocument()
   })
 })
+
+describe('TransactionRow: cores e observação', () => {
+  const amount = () => screen.getByText(/R\$/)
+  it('despesa em vermelho, receita em verde, transferência e investimento neutros', () => {
+    const { unmount } = row({ kind: 'expense' })
+    expect(amount()).toHaveClass('text-coral')
+    unmount()
+    const r2 = row({ kind: 'income' })
+    expect(amount()).toHaveClass('text-ledger')
+    r2.unmount()
+    for (const kind of ['transfer_out', 'transfer_in', 'investment_out', 'card_payment'] as const) {
+      const r = row({ kind })
+      expect(amount()).toHaveClass('text-sky')
+      expect(amount()).not.toHaveClass('text-coral')
+      r.unmount()
+    }
+  })
+  it('mostra a observação abaixo de categoria · carteira', () => {
+    row({ note: 'Dividido com a Bia' })
+    const note = screen.getByText('Dividido com a Bia')
+    expect(note).toHaveClass('line-clamp-2', 'text-fog')
+    expect(note.previousElementSibling?.textContent).toMatch(/Conta principal/)
+  })
+  it('observação vazia ou só com espaços não aparece', () => {
+    const { container, unmount } = row({ note: '   ' })
+    expect(container.querySelectorAll('p')).toHaveLength(2)
+    unmount()
+    const r = row({ note: '' })
+    expect(r.container.querySelectorAll('p')).toHaveLength(2)
+  })
+})

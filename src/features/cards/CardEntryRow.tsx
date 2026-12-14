@@ -22,7 +22,7 @@ export function CardEntryRow({ entry: e, cardName, categoryName }: Props) {
             {categoryName ?? 'Sem categoria'} · Cartão · {installmentText(e)} · {cardName}
           </p>
         </div>
-        <span className={cn('font-display text-lg font-medium tabular-nums', refund ? 'text-ledger' : 'text-foam')}>
+        <span className={cn('font-display text-lg font-medium tabular-nums', refund ? 'text-ledger' : 'text-coral')}>
           {refund ? '+' : '−'}
           {formatCents(e.amountCents)}
         </span>

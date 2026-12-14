@@ -14,7 +14,7 @@ import { useRecoverySession, useUpdatePassword } from './hooks'
 export const PASSWORD_CHANGED_MESSAGE = 'Senha alterada. Entre com a nova senha.'
 
 const backToLogin = (
-  <Link to="/entrar" className="font-medium text-ledger hover:underline">
+  <Link to="/entrar" className="font-medium text-accent hover:underline">
     Voltar para entrar
   </Link>
 )
@@ -51,7 +51,7 @@ export function ResetPasswordPage() {
           </Notice>
           <Link
             to="/esqueci-senha"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-field bg-ledger px-5 font-semibold text-ledger-ink hover:bg-ledger-deep"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-field bg-accent px-5 font-semibold text-accent-ink hover:bg-accent-deep"
           >
             Pedir outro link
           </Link>

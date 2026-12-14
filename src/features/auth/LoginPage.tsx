@@ -45,7 +45,7 @@ export function LoginPage() {
       footer={
         <>
           Ainda não tem conta?{' '}
-          <Link to="/cadastro" className="font-medium text-ledger hover:underline">
+          <Link to="/cadastro" className="font-medium text-accent hover:underline">
             Criar conta
           </Link>
         </>
@@ -57,7 +57,7 @@ export function LoginPage() {
         <div className="space-y-2">
           <TextField label="Senha" name="password" type="password" autoComplete="current-password" error={errors.password} />
           <p className="text-right text-sm">
-            <Link to="/esqueci-senha" className="font-medium text-ledger hover:underline">
+            <Link to="/esqueci-senha" className="font-medium text-accent hover:underline">
               Esqueci minha senha
             </Link>
           </p>

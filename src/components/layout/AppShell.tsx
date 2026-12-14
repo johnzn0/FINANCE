@@ -28,7 +28,7 @@ const mobileRight = items.slice(2, 4) // Carteiras e Investimentos; Cartões, Fa
 
 function MobileTab({ to, label, icon: Icon, end }: (typeof items)[number]) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => cn('flex min-w-0 flex-col items-center gap-1 px-0 py-2.5 text-[0.625rem] font-medium min-[340px]:px-0.5 min-[340px]:text-[0.6875rem]', isActive ? 'text-ledger' : 'text-fog')}>
+    <NavLink to={to} end={end} className={({ isActive }) => cn('flex min-w-0 flex-col items-center gap-1 px-0 py-2.5 text-[0.625rem] font-medium min-[340px]:px-0.5 min-[340px]:text-[0.6875rem]', isActive ? 'text-accent' : 'text-fog')}>
       <Icon className="size-5" aria-hidden />
       {label}
     </NavLink>
@@ -92,7 +92,7 @@ export function AppShell() {
               type="button"
               onClick={() => openNew()}
               aria-label="Novo lançamento"
-              className="mx-auto -mt-6 grid size-14 place-items-center rounded-full bg-ledger text-ledger-ink ring-4 ring-harbor transition-colors hover:bg-ledger-deep"
+              className="mx-auto -mt-6 grid size-14 place-items-center rounded-full bg-accent text-accent-ink ring-4 ring-harbor transition-colors hover:bg-accent-deep"
             >
               <Plus className="size-7" aria-hidden />
             </button>

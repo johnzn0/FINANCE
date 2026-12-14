@@ -41,7 +41,7 @@ export function SignUpPage() {
       <AuthLayout
         title="Confirme seu e-mail"
         footer={
-          <Link to="/entrar" className="font-medium text-ledger hover:underline">
+          <Link to="/entrar" className="font-medium text-accent hover:underline">
             Já confirmei, quero entrar
           </Link>
         }
@@ -60,7 +60,7 @@ export function SignUpPage() {
       footer={
         <>
           Já tem conta?{' '}
-          <Link to="/entrar" className="font-medium text-ledger hover:underline">
+          <Link to="/entrar" className="font-medium text-accent hover:underline">
             Entrar
           </Link>
         </>

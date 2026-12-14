@@ -18,7 +18,7 @@ describe('formatCents', () => {
   })
 })
 
-import { centsFromInput } from './money'
+import { balanceTone, centsFromInput } from './money'
 
 describe('centsFromInput (campo de valor estilo banco)', () => {
   it('os dígitos entram pela direita dos centavos', () => {
@@ -40,5 +40,13 @@ describe('centsFromInput (campo de valor estilo banco)', () => {
 
   it('limita a 12 dígitos (R$ 9.999.999.999,99)', () => {
     expect(centsFromInput('99999999999999')).toBe(999999999999)
+  })
+})
+
+describe('balanceTone (cor do saldo)', () => {
+  it('positivo verde, negativo vermelho, zero na cor normal', () => {
+    expect(balanceTone(1)).toBe('text-ledger')
+    expect(balanceTone(-1)).toBe('text-coral')
+    expect(balanceTone(0)).toBe('text-foam')
   })
 })
