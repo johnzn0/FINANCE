@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { CreditCard } from 'lucide-react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { AccountMenu } from './AccountMenu'
@@ -7,7 +8,7 @@ const renderMenu = () =>
   render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
-        <Route path="/" element={<AccountMenu initial="A" />} />
+        <Route path="/" element={<AccountMenu initial="A" extra={[{ to: '/cartoes', label: 'Cartões', icon: CreditCard, enabled: true }]} />} />
         <Route path="/familia" element={<p>página da família</p>} />
       </Routes>
     </MemoryRouter>,
