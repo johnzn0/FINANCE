@@ -47,3 +47,6 @@ export function dayLabel(iso: string, today = todayISO()): string {
     timeZone: 'UTC',
   }).format(utc(iso))
 }
+
+/** "2026-12-05" → "05/12/2026". */
+export const formatDateBR = (iso: string) => iso.split('-').reverse().join('/')

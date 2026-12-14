@@ -13,7 +13,7 @@ import { editTransactionSchema, parseForm } from '@/lib/schemas'
 import { fieldNameOf, useFieldErrors } from '@/lib/useFieldErrors'
 import type { Transaction } from '@/types/domain'
 import { useCategories, useDeleteTransaction, useUpdateTransaction } from './hooks'
-import { isTransfer, kindText } from './labels'
+import { isInvestmentFlow, isTransfer, kindText } from './labels'
 
 function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone: () => void }) {
   const wallets = useWallets()
@@ -27,6 +27,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
 
   const wallet = wallets.data?.find((w) => w.id === t.walletId)
   const transfer = isTransfer(t)
+  const investment = isInvestmentFlow(t)
   const canWrite = wallet?.canWrite ?? false
   const error = update.error ?? remove.error
 
@@ -46,7 +47,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
     remove.mutate(t.id, { onSuccess: () => { toast('Lançamento excluído.'); onDone() } })
   }
 
-  const deleteBox = canWrite && (
+  const deleteBox = canWrite && !investment && (
     <div className="border-t border-reef pt-5">
       {confirming ? (
         <div className="space-y-3">
@@ -64,7 +65,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
     </div>
   )
 
-  if (transfer || !canWrite) {
+  if (transfer || investment || !canWrite) {
     return (
       <div className="space-y-5">
         <dl className="space-y-3 text-sm">
@@ -74,7 +75,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
           <div><dt className="text-fog">Data</dt><dd>{t.occurredOn.split('-').reverse().join('/')}</dd></div>
           {t.note && <div><dt className="text-fog">Observação</dt><dd>{t.note}</dd></div>}
         </dl>
-        <p className="text-sm text-fog">{transfer ? 'Transferências não podem ser editadas. Para corrigir, exclua e crie de novo.' : 'Você pode ver este lançamento, mas não alterá-lo.'}</p>
+        <p className="text-sm text-fog">{investment ? 'Este lançamento veio de um movimento de investimento. Para corrigir ou excluir, altere o movimento no investimento.' : transfer ? 'Transferências não podem ser editadas. Para corrigir, exclua e crie de novo.' : 'Você pode ver este lançamento, mas não alterá-lo.'}</p>
         {error && <Notice tone="error">{friendlyError(error)}</Notice>}
         {deleteBox}
       </div>
