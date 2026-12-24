@@ -92,9 +92,9 @@ export function seed(opts: { withCard?: boolean; visual?: boolean } = {}): FakeS
     ],
     wallet_members: [],
     categories: [
-      { id: ids.catCasa, name: 'Casa', kind: 'expense' },
-      { id: ids.catMercado, name: 'Mercado', kind: 'expense' },
-      { id: ids.catSalario, name: 'Salário', kind: 'income' },
+      { id: ids.catCasa, name: 'Casa', kind: 'expense', icon: 'house', color: 'indigo', system_key: null, created_by: ids.user, archived_at: null },
+      { id: ids.catMercado, name: 'Mercado', kind: 'expense', icon: 'shopping-cart', color: 'amber', system_key: 'expense.mercado', created_by: null, archived_at: null },
+      { id: ids.catSalario, name: 'Salário', kind: 'income', icon: 'briefcase', color: 'blue', system_key: 'income.salario', created_by: null, archived_at: null },
     ],
     transactions: [
       { id: uuid(), wallet_id: ids.conta, kind: 'income', amount_cents: 800000, description: 'Salário', note: null, category_id: ids.catSalario, occurred_on: '2026-12-01', transfer_group_id: null, created_by: ids.user, created_at: '2026-12-01T12:00:00Z' },
@@ -247,6 +247,36 @@ function rpc(s: FakeState, name: string, a: Row): unknown {
       })
       if (a.p_visibility === 'shared') s.card_members.push({ card_id: id, user_id: ids.user, permission: 'manage' })
       return id
+    }
+    case 'update_card': {
+      const card = s.cards.find((c) => c.id === a.p_id)
+      if (!card) throw new RpcError('card_not_found')
+      Object.assign(card, { name: a.p_name, label: a.p_label ?? null, closing_day: a.p_closing_day, due_day: a.p_due_day, limit_cents: a.p_limit_cents ?? null, default_wallet_id: a.p_default_wallet_id ?? null })
+      return null
+    }
+    case 'create_transaction': {
+      const id = uuid()
+      s.transactions.push({ id, wallet_id: a.p_wallet_id, kind: a.p_kind, amount_cents: a.p_amount_cents, description: a.p_description, note: a.p_note ?? null, category_id: a.p_category_id ?? null, occurred_on: a.p_occurred_on, transfer_group_id: null, created_by: ids.user, created_at: `${a.p_occurred_on}T12:00:00Z` })
+      return id
+    }
+    case 'create_category': {
+      const same = s.categories.find((c) => c.kind === a.p_kind && String(c.name).toLowerCase() === String(a.p_name).toLowerCase())
+      if (same) throw new RpcError(same.archived_at ? 'category_exists_archived' : 'category_name_taken')
+      const id = uuid()
+      s.categories.push({ id, name: a.p_name, kind: a.p_kind, icon: a.p_icon, color: a.p_color, system_key: null, created_by: ids.user, archived_at: null })
+      return id
+    }
+    case 'update_category': {
+      const c = s.categories.find((x) => x.id === a.p_id)
+      if (!c) throw new RpcError('category_not_found')
+      Object.assign(c, { name: a.p_name, kind: a.p_kind, icon: a.p_icon, color: a.p_color })
+      return null
+    }
+    case 'set_category_archived': {
+      const c = s.categories.find((x) => x.id === a.p_id)
+      if (!c) throw new RpcError('category_not_found')
+      c.archived_at = a.p_archived ? `${TODAY}T12:00:00Z` : null
+      return null
     }
     case 'preview_card_purchase': {
       const card = s.cards.find((c) => c.id === a.p_card_id)

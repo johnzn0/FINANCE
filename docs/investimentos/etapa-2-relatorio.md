@@ -8,7 +8,7 @@ D1 saldo só até "hoje" (migração 0005) · D2 tipos `investment_out`/`investm
 - **Participantes de investimento compartilhado** ganharam RPCs (`set_investment_member`, `remove_investment_member`), com proteção contra ficar sem gerente. Não estavam no plano.
 - **Criar investimento compartilhado reutiliza `can_create_shared_wallets`** (mesma permissão individual das carteiras). Se quiser uma permissão separada, é uma coluna nova.
 - **Avaliações gravadas pelo usuário têm origem `manual`.** `provider` fica reservado ao servidor (Etapa 5).
-- **`income_event_id` em `investment_movements`** entra com a migração de proventos (Etapa 5; antes prevista como 0011, agora o próximo número livre, a partir de 0016, porque 0011–0015 foram usados pelo cartão), junto da tabela que ele referencia.
+- **`income_event_id` em `investment_movements`** entra com a migração de proventos (Etapa 5; antes prevista como 0011, agora o próximo número livre, a partir de 0018, porque 0011–0017 foram usados por cartões e categorias), junto da tabela que ele referencia.
 - Resgate de ativo **por valor** devolve capital primeiro; resgatar depois que o custo zerou é aceito (o excedente é resultado realizado), porque sem avaliação o banco não sabe o valor acumulado.
 
 ## Regras que viraram teste

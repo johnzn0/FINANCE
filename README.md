@@ -98,7 +98,7 @@ Segurança em camadas:
 - **Transferência** entre carteiras suas (`create_transfer`): duas pontas criadas juntas ou nenhuma; excluir uma ponta exclui as duas. Não conta como receita nem despesa. **O vale-alimentação não participa de transferências**: ele é independente da conta.
 - **Auditoria**: `transaction_events` guarda quem fez, o quê, e o antes/depois de cada criação, edição e exclusão (visível só para quem enxerga a carteira).
 - **Privacidade**: lançar exige acesso de edição à carteira. O administrador não lê nem lança em carteiras privadas de ninguém.
-- **Categorias padrão** (8 de despesa, 2 de receita) são criadas com o núcleo. Gerenciar categorias fica para a próxima etapa.
+- **Categorias padrão** (21 de despesa, 9 de receita) são criadas com o núcleo. Em **Conta → Categorias** dá para criar, editar (nome, tipo, ícone e cor) e arquivar; ver [Categorias](#categorias).
 - Decisão em aberto: o saldo **pode ficar negativo** (aparece em vermelho). Se preferir bloquear para vale e dinheiro em espécie, é uma regra de poucas linhas nas funções do banco.
 
 ## Recuperação de senha
@@ -144,7 +144,7 @@ Para atualizar um banco que já está na Etapa 2 do app, rode as migrações `00
 
 Guia completo em [`docs/cartoes/README.md`](docs/cartoes/README.md) (regras, acesso, RPCs, como aplicar); relatórios das etapas 1–4 na mesma pasta.
 
-Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avatar), **tela do cartão** (`/cartoes/:id`: fatura aberta, próximo vencimento, limite disponível, faturas por mês, participantes, arquivar) e **fatura** (`/cartoes/:id/faturas/AAAA-MM`: compras e parcelas, pagamentos, *Pagar fatura* com confirmação e *Estornar*). A nova compra mostra a prévia das parcelas e dos meses (calculada pelo banco) antes de salvar. No **Histórico**, as parcelas aparecem como despesa no vencimento da fatura, marcadas como "Cartão · n/N" (filtro *Cartão*), e o pagamento aparece como "Pagamento de fatura" (neutro). O **Painel** soma as parcelas do mês às despesas e mostra, por cartão, a fatura aberta e o próximo vencimento.
+Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avatar), **tela do cartão** (`/cartoes/:id`: fatura aberta, próximo vencimento, limite disponível, faturas por mês, participantes, arquivar) e **fatura** (`/cartoes/:id/faturas/AAAA-MM`: compras e parcelas, pagamentos, *Pagar fatura* com confirmação e *Estornar*). A nova compra mostra a prévia das parcelas e dos meses (calculada pelo banco) antes de salvar. No **Histórico**, as parcelas aparecem como despesa no vencimento da fatura, com a etiqueta "Cartão", o nome do cartão e a parcela (n/N), na visão geral e na **conta que paga a fatura** (filtros de carteira, tipo e categoria), e o pagamento aparece como "Pagamento de fatura" (neutro). O **Painel** soma as parcelas do mês às despesas e mostra, por cartão, a fatura aberta e o próximo vencimento.
 
 - Cartão privado ou compartilhado (`view`/`edit`/`manage`), como carteiras e investimentos; o administrador não tem acesso automático.
 - Compra parcelada: o resto dos centavos vai para a 1ª parcela; cada parcela conta como **despesa no mês da fatura** (mês do vencimento). A compra **não** mexe no saldo da carteira.
@@ -153,6 +153,20 @@ Telas: **Cartões** (`/cartoes`, no menu lateral e, no celular, no menu do avata
 - Fatura com pagamento trava valor/data/parcelas das compras nela; para corrigir, estorne o pagamento ou lance um estorno.
 
 Para atualizar um banco existente, rode as migrações `0011` a `0015`, em ordem (os saldos existentes não mudam; testado). Com isso, as migrações de proventos automáticos dos investimentos (antes previstas como `0011`/`0012`) passam a usar os próximos números livres.
+
+## Categorias
+
+Tela em **Conta → Categorias** (`/conta/categorias`). As categorias são do núcleo e valem para lançamentos, compras no cartão e filtro do histórico.
+
+- Todos do núcleo veem os nomes e podem usar as categorias. Quem criou pode editar e arquivar a sua; o administrador, qualquer uma. Isso não dá acesso a nenhum lançamento: a privacidade continua sendo a da carteira.
+- **Nada é apagado**: arquivar tira a categoria das opções novas (o banco também recusa) e mantém o histórico. Dá para restaurar.
+- O tipo (despesa/receita) só muda enquanto a categoria não foi usada; nas padrão, é fixo. "Rendimentos" não pode ser arquivada, porque recebe os proventos dos investimentos.
+- Alterações ficam em `category_events`.
+
+Para atualizar um banco existente, rode `0016` e `0017`, em ordem, **antes** de publicar esta versão do app (a tela lê colunas novas):
+
+- `0016` liga cada cartão privado sem conta à única conta bancária privada ativa do dono, com registro em `card_events`. Quem tem mais de uma conta escolhe no app.
+- `0017` amplia a lista padrão. Os lançamentos não mudam; duas categorias só trocam de nome ("Outras receitas" → "Outros" e "Rendimentos de investimentos" → "Rendimentos"). "Alimentação" e "Contas e serviços" continuam em quem já tinha.
 
 ## PWA
 
@@ -169,6 +183,6 @@ Manifesto, ícones (incluindo *maskable*) e service worker com atualização aut
 - Os testes do banco rodam em PGlite (Postgres real compilado para WASM) com um *shim* que imita o schema `auth` e os papéis do Supabase. Eles não substituem uma checagem final no seu projeto Supabase de verdade.
 - `src/types/domain.ts` é escrito à mão; quando o projeto estiver conectado, gere os tipos do banco com `supabase gen types`.
 - Tentativas de convite não têm limite próprio além do rate limit do Supabase; adicionar contagem de falhas é tarefa da Etapa 2.
-- Não há remoção de integrantes, gerenciamento de categorias nem tela para adicionar integrantes a carteiras compartilhadas (o banco já suporta; falta a interface).
+- Não há remoção de integrantes nem tela para adicionar integrantes a carteiras compartilhadas (o banco já suporta; falta a interface).
 - O histórico carrega um mês por vez (até 1.000 lançamentos) e filtra no aparelho; avisa se o mês passar disso.
 - Se um envio chegou ao servidor mas a resposta se perdeu, e a pessoa então muda o valor e reenvia, o app devolve o lançamento original (mesma chave). É raro e seguro contra duplicidade, mas vale conferir no histórico.

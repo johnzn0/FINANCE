@@ -52,6 +52,13 @@ for (const theme of themes) {
     await page.goto('/conta')
     await expect(page.getByRole('group', { name: 'Aparência' })).toBeVisible()
     await check(page, `${tag}-conta`)
+
+    await page.goto('/conta/categorias')
+    await expect(page.getByText('Mercado')).toBeVisible()
+    await check(page, `${tag}-categorias`)
+    await page.getByRole('button', { name: 'Nova' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await check(page, `${tag}-nova-categoria`)
   })
 }
 

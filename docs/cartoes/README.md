@@ -17,6 +17,7 @@ Guia do módulo como ficou. O histórico das decisões está nos relatórios de 
 | Estorno (crédito) | Lançamento do tipo estorno, sempre de uma vez: reduz a fatura e a despesa da categoria no mês. Fatura com mais crédito que compras fica com status *saldo credor*. |
 | Status | *Saldo credor* (total < 0), *Sem valor* (0), *Paga*, *Aberta* (antes do fechamento), *Parcialmente paga*, *Fechada* (até o vencimento), *Vencida*. "Hoje" é a data no fuso da família. |
 | Trava | Se alguma parcela de uma compra está em fatura **com pagamento**, valor/data/parcelas dela não mudam (descrição, categoria e observação sim). Para corrigir: estornar o pagamento, lançar um estorno ou **cancelar as parcelas restantes** (remove as que estão em faturas sem pagamento). |
+| Conta que paga a fatura | Cada cartão aponta para uma conta (`default_wallet_id`). As compras dele aparecem no Histórico **dessa conta** e na visão geral, como despesa no mês da fatura, sem mexer no saldo. Contas sem cartão não mostram compras. Cartão sem conta só aparece em "Todas as carteiras", e o Histórico avisa e oferece o vínculo. |
 | Limite | Opcional; disponível = limite − tudo que está em aberto (inclusive parcelas futuras). Compra acima do limite é aceita, com aviso. |
 | Arquivar | Impede compras novas; faturas continuam visíveis e pagáveis. |
 
@@ -34,7 +35,7 @@ Igual a carteiras e investimentos: cartão **privado** (só o dono) ou **compart
 | Telas | `CardsPage`, `CardDetailPage`, `InvoicePage`, `PurchaseSheet`, `PayInvoiceSheet`, `CardForm`, `CardParticipantsSheet` |
 | Integração | Histórico (`HistoryPage`, `CardEntryRow`), Painel (`DashboardPage`), totais do mês (`transactions/totals.ts`) |
 | Erros | Códigos estáveis do banco traduzidos em `src/lib/errors.ts` |
-| E2E | `e2e/cartoes.spec.ts` + `e2e/fake-supabase.ts` (`npm run test:e2e`) |
+| E2E | `e2e/cartoes.spec.ts`, `e2e/historico-categorias.spec.ts` + `e2e/fake-supabase.ts` (`npm run test:e2e`) |
 
 ## RPCs (todas `security definer`, `search_path = ''`, só para `authenticated`)
 
@@ -42,4 +43,4 @@ Igual a carteiras e investimentos: cartão **privado** (só o dono) ou **compart
 
 ## Como aplicar num banco existente
 
-Rode `0011` a `0015` em ordem. Saldos e lançamentos existentes não mudam (há teste que sobe um banco com `0001`–`0010`, aplica as novas e compara). `0011` precisa rodar sozinha antes das outras (o `ADD VALUE` do enum não pode ser usado na mesma transação).
+Rode `0011` a `0015` em ordem. Saldos e lançamentos existentes não mudam (há teste que sobe um banco com `0001`–`0010`, aplica as novas e compara). `0011` precisa rodar sozinha antes das outras (o `ADD VALUE` do enum não pode ser usado na mesma transação). Depois rode `0016`, que liga os cartões privados sem conta à única conta bancária privada ativa do dono (`supabase/tests/card_wallet_link.test.ts`), e `0017` (categorias).

@@ -12,7 +12,7 @@
 
 Integrações:
 
-- **Histórico**: parcelas do mês entram como despesa na data de vencimento da fatura, com "Categoria · Cartão · n/N · nome do cartão" (estorno com +). Clicar abre a fatura. Filtro de tipo *Cartão*; filtro de carteira esconde as parcelas (não são de carteira). O pagamento aparece como "Pagamento de fatura" (neutro, cor de transferência), só leitura, com explicação de como estornar.
+- **Histórico**: parcelas do mês entram como despesa na data de vencimento da fatura, com "Categoria · Cartão · n/N · nome do cartão" (estorno com +). Clicar abre a fatura. Filtro de tipo *Cartão*; filtro de carteira esconde as parcelas (não são de carteira) — **mudou depois**: elas aparecem na conta que paga a fatura, ver [README](README.md). O pagamento aparece como "Pagamento de fatura" (neutro, cor de transferência), só leitura, com explicação de como estornar.
 - **Totais do mês** (Histórico e Painel) usam `monthTotals`: despesas de carteira + parcelas de cartão (estorno subtrai); `card_payment` não entra — a mesma compra nunca conta duas vezes.
 - **Painel**: despesas incluem o cartão ("R$ X no cartão"); bloco *Cartões* com fatura aberta e próximo vencimento de cada cartão ativo, vindos de `card_summaries`; sem cartão, só um link para cadastrar.
 - **Navegação**: "Cartões" no menu lateral; no celular, no menu do avatar (a barra inferior não mudou).

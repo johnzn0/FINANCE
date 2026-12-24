@@ -209,7 +209,7 @@ Nomes seguem o padrão atual. Cada arquivo roda sozinho e em ordem.
 | `…0011_investment_income_events.sql` | `market_income_announcements`, `investment_income_events`, RPCs de previsão/confirmação | 5 |
 | `…0012_investment_sync_logs.sql` | `investment_sync_logs`, funções restritas ao servidor | 5 |
 
-> **Atualização (módulo de cartão):** os números `0011`–`0015` foram usados pelas migrações do cartão de crédito (`docs/cartoes/`). Estas duas migrações de investimentos, quando forem feitas, usam os próximos números livres (a partir de `0016`), na mesma ordem.
+> **Atualização (módulo de cartão):** os números `0011`–`0015` foram usados pelas migrações do cartão de crédito (`docs/cartoes/`). Estas duas migrações de investimentos, quando forem feitas, usam os próximos números livres (a partir de `0018`; `0016` e `0017` foram usados por cartões e categorias), na mesma ordem.
 
 Sem `service_role` no front. A chave do provedor vive só como segredo da Edge Function.
 

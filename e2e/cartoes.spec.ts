@@ -34,13 +34,14 @@ test('sem cartão: estado vazio real e cadastro de um cartão', async ({ page })
   await dialog.getByLabel('Dia do fechamento').selectOption('3')
   await dialog.getByLabel('Dia do vencimento').selectOption('10')
   // vale-alimentação não aparece como carteira padrão de pagamento
-  await expect(dialog.getByLabel('Carteira para pagar a fatura (opcional)').locator('option', { hasText: 'Vale-alimentação' })).toHaveCount(0)
+  await expect(dialog.getByLabel('Conta que paga a fatura').locator('option', { hasText: 'Vale-alimentação' })).toHaveCount(0)
+  await expect(dialog.getByLabel('Conta que paga a fatura')).toHaveValue(ids.conta) // única conta bancária: já vem escolhida
   await dialog.getByRole('button', { name: /salvar|cadastrar|criar/i }).click()
 
   await expect(page).toHaveURL(/\/cartoes\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { name: 'Inter', level: 1 })).toBeVisible()
   await expect(page.getByText('Nenhuma compra neste cartão ainda.')).toBeVisible()
-  expect(lastCall(state, 'create_card')).toMatchObject({ p_name: 'Inter', p_closing_day: 3, p_due_day: 10, p_visibility: 'private' })
+  expect(lastCall(state, 'create_card')).toMatchObject({ p_name: 'Inter', p_closing_day: 3, p_due_day: 10, p_visibility: 'private', p_default_wallet_id: ids.conta })
   expect(lastCall(state, 'create_card')?.p_client_request_id).toBeTruthy()
   await expectNoA11yViolations(page)
 })
@@ -100,7 +101,7 @@ test('pagar fatura: escolhe carteira (sem vale), confirma, fatura fica paga e o 
 
   // Histórico de dezembro: Farmácia como despesa "Cartão" (vencimento 05/12) e o pagamento como neutro
   await page.goto('/historico')
-  await expect(page.getByText(/Casa · Cartão · À vista · Nubank/)).toBeVisible()
+  await expect(page.getByText(/Nubank · À vista · Casa/)).toBeVisible()
   await expect(page.getByText(/Pagamento de fatura · Conta corrente/)).toBeVisible()
   // despesas = 120,00 (padaria) + 300,00 (parcela); os 300,00 do pagamento não contam de novo
   await expect(page.locator('p', { hasText: /^Despesas$/ }).locator('xpath=following-sibling::p[1]')).toHaveText(/420,00/)

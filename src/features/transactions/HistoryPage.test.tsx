@@ -64,7 +64,7 @@ describe('Histórico com cartão', () => {
     const row = screen.getByText('Geladeira').closest('a')!
     expect(row).toHaveAttribute('href', '/cartoes/c1/faturas/2026-12')
     expect(within(row).getByText('Cartão', { exact: true })).toBeInTheDocument()
-    expect(within(row).getByText(/Nubank · 2\/10 · Sem categoria/)).toBeInTheDocument()
+    expect(row).toHaveTextContent(/Nubank · 2\/10 · Sem categoria/)
     expect(screen.getByText('Pagamento da fatura Nubank 12/2026')).toBeInTheDocument()
     expect(screen.getByText(/Pagamento de fatura · Conta/)).toBeInTheDocument()
     // 100,00 + 7,00 (carteiras) + 200,00 − 50,00 + 40,00 + 9,00 (cartões); os 300,00 do pagamento não contam
