@@ -10,7 +10,7 @@ interface Props {
   categoryName?: string | undefined
 }
 
-/** Parcela de cartão no Histórico: despesa no mês da fatura; abre a fatura correspondente. */
+/** Parcela de cartão no Histórico e no painel: despesa no mês da fatura; abre a fatura correspondente. */
 export function CardEntryRow({ entry: e, cardName, categoryName }: Props) {
   const refund = e.kind === 'refund'
   return (
@@ -18,8 +18,9 @@ export function CardEntryRow({ entry: e, cardName, categoryName }: Props) {
       <Link to={`/cartoes/${e.cardId}/faturas/${e.month}`} className="flex w-full items-center gap-4 px-4 py-3.5 transition-colors hover:bg-tide/50">
         <div className="min-w-0 flex-1 text-left">
           <p className="line-clamp-2 break-words font-medium">{e.description}</p>
-          <p className="truncate text-sm text-fog">
-            {categoryName ?? 'Sem categoria'} · Cartão · {installmentText(e)} · {cardName}
+          <p className="mt-0.5 flex items-center gap-2 text-sm text-fog">
+            <span className="shrink-0 rounded-md border border-reef bg-tide px-1.5 text-xs font-medium leading-5 text-foam">Cartão</span>
+            <span className="min-w-0 truncate">{cardName} · {installmentText(e)} · {categoryName ?? 'Sem categoria'}</span>
           </p>
         </div>
         <span className={cn('font-display text-lg font-medium tabular-nums', refund ? 'text-ledger' : 'text-coral')}>

@@ -139,6 +139,26 @@ export async function fetchMonthCardEntries(month: string): Promise<CardExpenseE
   return (data ?? []).map(toEntry)
 }
 
+/**
+ * Compras feitas no mês cuja 1ª parcela só cai em fatura de meses seguintes (uma linha por compra).
+ * Servem de aviso no Histórico; não entram nos totais do mês.
+ */
+export async function fetchUpcomingCardPurchases(month: string): Promise<CardExpenseEntry[]> {
+  const { from, to } = monthBounds(month)
+  const { data, error } = await supabase
+    .from('card_expense_entries')
+    .select(entryColumns)
+    .eq('kind', 'purchase')
+    .eq('installment_number', 1)
+    .gte('purchased_on', from)
+    .lt('purchased_on', to)
+    .gte('entry_on', to)
+    .order('entry_on')
+    .range(0, CARD_MONTH_LIMIT - 1)
+  if (error) throw error
+  return (data ?? []).map(toEntry)
+}
+
 export async function fetchPurchase(id: string): Promise<CardPurchase | null> {
   const { data, error } = await supabase
     .from('card_purchases')

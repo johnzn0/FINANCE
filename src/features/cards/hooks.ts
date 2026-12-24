@@ -5,7 +5,7 @@ import type { CardPermission } from '@/types/domain'
 import {
   archiveCard, cancelPurchaseRemaining, createCard, createPurchase, deletePayment, deletePurchase, fetchCardInvoices,
   fetchCardMembers, fetchCards, fetchInvoiceEntries, fetchInvoicePayments, fetchMonthCardEntries, fetchPurchase,
-  fetchPurchaseEntries, payInvoice, previewPurchase, removeCardMember, setCardMember, updateCard, updatePurchase,
+  fetchPurchaseEntries, fetchUpcomingCardPurchases, payInvoice, previewPurchase, removeCardMember, setCardMember, updateCard, updatePurchase,
 } from './api'
 import type { PreviewInput } from './api'
 
@@ -30,6 +30,12 @@ export function useInvoicePayments(invoiceId: string | undefined) {
 export function useMonthCardEntries(month: string) {
   const { user } = useAuth()
   return useQuery({ queryKey: ['card-entries', 'month', user?.id, month], queryFn: () => fetchMonthCardEntries(month), enabled: Boolean(user) })
+}
+
+/** Compras do mês que só viram despesa em faturas seguintes. */
+export function useUpcomingCardPurchases(month: string) {
+  const { user } = useAuth()
+  return useQuery({ queryKey: ['card-entries', 'upcoming', user?.id, month], queryFn: () => fetchUpcomingCardPurchases(month), enabled: Boolean(user) })
 }
 
 export function usePurchase(id: string | null) {

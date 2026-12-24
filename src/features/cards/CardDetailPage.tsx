@@ -69,6 +69,13 @@ export function CardDetailPage() {
       </dl>
       {s.availableCents !== null && s.availableCents < 0 && <p className="mt-3 text-sm text-coral">As compras passaram do limite cadastrado.</p>}
 
+      {!card.defaultWalletId && !card.archived && canManage(card) && (
+        <div className="mt-6 rounded-row border border-reef bg-harbor px-4 py-3 text-sm text-fog">
+          <p>Este cartão não tem conta vinculada. Escolha a conta que paga a fatura para as compras aparecerem no histórico dela.</p>
+          <button type="button" onClick={() => setSheet('edit')} className="mt-1 min-h-6 font-medium text-accent hover:underline">Vincular conta</button>
+        </div>
+      )}
+
       <div className="mt-6 flex flex-wrap gap-3">
         {canWrite(card) && !card.archived && <Button onClick={() => setSheet('purchase')}>Nova compra</Button>}
         {canManage(card) && !card.archived && <Button variant="secondary" onClick={() => setSheet('edit')}>Editar</Button>}

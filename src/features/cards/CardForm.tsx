@@ -34,6 +34,13 @@ function Form({ card, onClose }: { card?: Card | undefined; onClose: () => void 
   const canShare = family.role === 'admin' || family.canCreateSharedWallets
   // o vale-alimentação nunca paga fatura; só carteiras em que a pessoa pode lançar
   const usable = useMemo(() => (wallets.data ?? []).filter((w) => w.canWrite && w.kind !== 'meal_voucher'), [wallets.data])
+  // Uma única conta bancária (ou uma única opção) já vem escolhida; com mais de uma, a pessoa decide.
+  const banks = usable.filter((w) => w.kind === 'bank_account')
+  const suggested = card?.defaultWalletId ?? (banks.length === 1 ? banks[0]!.id : usable.length === 1 ? usable[0]!.id : '')
+  const [picked, setPicked] = useState<string | null>(null)
+  const walletId = picked ?? suggested
+  // Cartão compartilhado pode estar ligado a uma conta que esta pessoa não vê: mantém a opção para não apagar o vínculo.
+  const linkedElsewhere = card?.defaultWalletId && !usable.some((w) => w.id === card.defaultWalletId) ? card.defaultWalletId : null
   const error = create.error ?? update.error
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -42,8 +49,9 @@ function Form({ card, onClose }: { card?: Card | undefined; onClose: () => void 
     update.reset()
     const parsed = parseForm(cardSchema, e.currentTarget)
     if (!parsed.ok) return setErrors(parsed.errors)
-    setErrors({})
     const d = parsed.data
+    if (!d.default_wallet_id && usable.length > 0) return setErrors({ default_wallet_id: 'Escolha a conta que paga a fatura.' })
+    setErrors({})
     const input = { name: d.name, label: d.label, closingDay: d.closing_day, dueDay: d.due_day, limitCents: d.limit_cents, defaultWalletId: d.default_wallet_id }
     if (editing) {
       update.mutate({ ...input, id: card.id }, { onSuccess: () => { toast('Cartão atualizado.'); onClose() } })
@@ -72,8 +80,12 @@ function Form({ card, onClose }: { card?: Card | undefined; onClose: () => void 
         {editing && ' Novos dias valem para compras novas e para faturas ainda abertas sem pagamento.'}
       </p>
       <MoneyField label="Limite (opcional)" name="limit_cents" value={limit} onChange={setLimit} error={errors.limit_cents} hint="Deixe em zero para não controlar limite. Compra acima do limite é registrada, com aviso." />
-      <SelectField label="Carteira para pagar a fatura (opcional)" name="default_wallet_id" defaultValue={card?.defaultWalletId ?? ''} error={errors.default_wallet_id} hint="Só uma sugestão: você escolhe a carteira em cada pagamento. O vale-alimentação não paga fatura.">
-        <option value="">Escolher na hora</option>
+      <SelectField
+        label="Conta que paga a fatura" name="default_wallet_id" value={walletId} onChange={(e) => setPicked(e.target.value)} error={errors.default_wallet_id}
+        hint={usable.length === 0 && !linkedElsewhere ? 'Você ainda não tem uma conta que possa pagar fatura (o vale-alimentação não paga). Crie uma em Carteiras e volte aqui.' : 'As compras aparecem no histórico desta conta. O saldo só muda quando você paga a fatura.'}
+      >
+        <option value="">{usable.length === 0 ? 'Nenhuma conta disponível' : 'Escolha a conta'}</option>
+        {linkedElsewhere && <option value={linkedElsewhere}>{wallets.data?.find((w) => w.id === linkedElsewhere)?.name ?? 'Conta atual (você não tem acesso)'}</option>}
         {usable.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
       </SelectField>
       {!editing && (

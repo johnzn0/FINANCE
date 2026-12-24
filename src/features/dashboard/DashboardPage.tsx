@@ -2,8 +2,11 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { useProfile } from '@/features/account/hooks'
-import { useCards, useMonthCardEntries } from '@/features/cards/hooks'
+import { CardEntryRow } from '@/features/cards/CardEntryRow'
+import { useCards, useMonthCardEntries, useUpcomingCardPurchases } from '@/features/cards/hooks'
 import { openMonthText, statusLabel } from '@/features/cards/labels'
+import { UpcomingNotice } from '@/features/cards/UpcomingNotice'
+import { mergeEntries } from '@/features/transactions/entries'
 import { useCategories, useMonthTransactions } from '@/features/transactions/hooks'
 import { useNewTransaction } from '@/features/transactions/sheetContext'
 import { monthTotals } from '@/features/transactions/totals'
@@ -27,6 +30,7 @@ export function DashboardPage() {
   const monthTx = useMonthTransactions(month)
   const categories = useCategories()
   const cardEntries = useMonthCardEntries(month)
+  const upcoming = useUpcomingCardPurchases(month)
   const cards = useCards()
 
   const list = wallets.data ?? []
@@ -38,6 +42,8 @@ export function DashboardPage() {
   // Despesas = carteiras + parcelas de cartão do mês da fatura; o pagamento da fatura é neutro.
   const { income, expense, cardExpense } = monthTotals(txs, cardEntries.data ?? [])
   const activeCards = (cards.data ?? []).filter((c) => !c.archived)
+  const latest = mergeEntries(txs, cardEntries.data ?? []).slice(0, 5)
+  const cardName = new Map((cards.data ?? []).map((c) => [c.id, c.name]))
   const walletName = new Map(list.map((w) => [w.id, w.name]))
   const categoryName = new Map((categories.data ?? []).map((c) => [c.id, c.name]))
 
@@ -106,6 +112,9 @@ export function DashboardPage() {
                   </div>
                 </div>
 
+                {upcoming.isError && <div className="mt-6"><Notice tone="error">{friendlyError(upcoming.error)}</Notice></div>}
+                {(upcoming.data?.length ?? 0) > 0 && <div className="mt-6"><UpcomingNotice entries={upcoming.data ?? []} /></div>}
+
                 {txs.length === 0 && (cardEntries.data?.length ?? 0) === 0 ? (
                   <div className="mt-6 rounded-sheet border border-reef bg-harbor p-6 text-center">
                     <p className="text-fog">Nenhum lançamento neste mês ainda.</p>
@@ -116,15 +125,19 @@ export function DashboardPage() {
                 ) : (
                   <>
                     <div className="mt-8 flex items-baseline justify-between">
-                      <h3 className="text-base font-semibold">Últimas movimentações</h3>
+                      <h3 id="ultimas" className="text-base font-semibold">Últimas movimentações</h3>
                       <Link to="/historico" className="text-sm font-medium text-accent hover:underline">
                         Ver histórico
                       </Link>
                     </div>
-                    <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
-                      {txs.slice(0, 5).map((t) => (
-                        <TransactionRow key={t.id} transaction={t} walletName={walletName.get(t.walletId) ?? 'Carteira'} categoryName={categoryName.get(t.categoryId ?? '')} />
-                      ))}
+                    <ul aria-labelledby="ultimas" className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
+                      {latest.map((i) =>
+                        i.type === 'tx' ? (
+                          <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} categoryName={categoryName.get(i.t.categoryId ?? '')} />
+                        ) : (
+                          <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} categoryName={categoryName.get(i.e.categoryId ?? '')} />
+                        ),
+                      )}
                     </ul>
                   </>
                 )}
