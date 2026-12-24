@@ -1,6 +1,6 @@
 import { monthBounds } from '@/lib/dates'
 import { supabase } from '@/lib/supabase'
-import type { Category, Transaction, TransactionKind } from '@/types/domain'
+import type { Transaction, TransactionKind } from '@/types/domain'
 
 /** Um mês de lançamentos de uma família cabe com folga; acima disso avisamos a pessoa. */
 export const MONTH_LIMIT = 1000
@@ -28,12 +28,6 @@ export async function fetchMonthTransactions(month: string): Promise<Transaction
     transferGroupId: (r.transfer_group_id as string | null) ?? null,
     createdBy: r.created_by as string,
   }))
-}
-
-export async function fetchCategories(): Promise<Category[]> {
-  const { data, error } = await supabase.from('categories').select('id, name, kind').order('name')
-  if (error) throw error
-  return (data ?? []).map((c) => ({ id: c.id as string, name: c.name as string, kind: c.kind as Category['kind'] }))
 }
 
 export interface NewTransaction {

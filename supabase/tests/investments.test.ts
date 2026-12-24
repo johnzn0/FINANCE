@@ -245,14 +245,14 @@ describe('integração com as carteiras', () => {
     expect(kinds).toEqual([{ kind: 'investment_in' }])
   })
 
-  it('provento com carteira entra como receita, na categoria "Rendimentos de investimentos"', async () => {
+  it('provento com carteira entra como receita, na categoria "Rendimentos"', async () => {
     const id = await inv(ids.ana, 'FII Renda', 'fii', { ticker: 'RNDA11' })
     await mv(ids.ana, id, 'buy', D.d1, 100000, { qty: 10 })
     const before = await balance(ids.ana, anaMain)
     await mv(ids.ana, id, 'fii_yield', D.d10, 1234, { wallet: anaMain })
     expect(await balance(ids.ana, anaMain)).toBe(before + 1234)
     const [t] = await ctx.admin(`select t.kind, c.name as category from public.transactions t left join public.categories c on c.id = t.category_id where t.description = 'Rendimento de FII Renda'`)
-    expect(t).toEqual({ kind: 'income', category: 'Rendimentos de investimentos' })
+    expect(t).toEqual({ kind: 'income', category: 'Rendimentos' })
   })
 
   it('sem carteira de liquidação nenhum saldo do app é tocado', async () => {

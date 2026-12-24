@@ -1,17 +1,18 @@
+import { CategoryLabel } from '@/features/categories/CategoryIcon'
 import { cn } from '@/lib/cn'
 import { formatCents } from '@/lib/money'
-import type { Transaction } from '@/types/domain'
+import type { Category, Transaction } from '@/types/domain'
 import { todayISO } from '@/lib/dates'
 import { isInflow, isNeutral, kindText } from './labels'
 
 interface Props {
   transaction: Transaction
   walletName: string
-  categoryName?: string | undefined
+  category?: Category | undefined
   onSelect?: (t: Transaction) => void
 }
 
-export function TransactionRow({ transaction: t, walletName, categoryName, onSelect }: Props) {
+export function TransactionRow({ transaction: t, walletName, category, onSelect }: Props) {
   const inflow = isInflow(t)
   const note = t.note?.trim()
   const amount = (
@@ -30,7 +31,7 @@ export function TransactionRow({ transaction: t, walletName, categoryName, onSel
       <div className="min-w-0 flex-1 text-left">
         <p className="line-clamp-2 break-words font-medium">{t.description}</p>
         <p className="truncate text-sm text-fog">
-          {categoryName ?? (isNeutral(t) ? kindText[t.kind] : 'Sem categoria')} · {walletName}
+          {category ? <CategoryLabel category={category} /> : isNeutral(t) ? kindText[t.kind] : 'Sem categoria'} · {walletName}
           {t.occurredOn > todayISO() && ' · agendado'}
         </p>
         {note && <p className="line-clamp-2 break-words text-sm text-fog">{note}</p>}

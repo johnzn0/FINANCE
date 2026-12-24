@@ -6,6 +6,7 @@ import { MoneyField } from '@/components/ui/MoneyField'
 import { Notice } from '@/components/ui/Notice'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
+import { CategoryOptions } from '@/features/categories/CategoryOptions'
 import { useWallets } from '@/features/wallets/hooks'
 import { friendlyError } from '@/lib/errors'
 import { formatCents } from '@/lib/money'
@@ -90,8 +91,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
       <MoneyField label="Valor" value={cents} onChange={(c) => { setCents(c); clear('amount_cents') }} error={errors.amount_cents} autoFocus />
       <TextField label="Descrição" name="description" defaultValue={t.description} autoComplete="off" error={errors.description} />
       <SelectField label="Categoria" name="category_id" defaultValue={t.categoryId ?? ''} error={errors.category_id}>
-        <option value="">Sem categoria</option>
-        {(categories.data ?? []).filter((c) => c.kind === catKind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <CategoryOptions categories={categories.data ?? []} kind={catKind} currentId={t.categoryId} />
       </SelectField>
       <TextField label="Data" name="occurred_on" type="date" defaultValue={t.occurredOn} min="2000-01-01" error={errors.occurred_on} />
       <TextField label="Observação (opcional)" name="note" defaultValue={t.note ?? ''} autoComplete="off" error={errors.note} />

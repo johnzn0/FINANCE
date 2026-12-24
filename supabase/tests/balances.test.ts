@@ -72,7 +72,7 @@ describe('atualização do banco da etapa 2 para o módulo de investimentos', ()
     const after = (await old.as(ids.ana, `select balance_cents, scheduled_cents from public.wallet_balances where wallet_id = $1`, [w]))[0]!
     expect(Number(after.balance_cents)).toBe(before)
     expect(Number(after.scheduled_cents)).toBe(0)
-    expect((await old.admin(`select count(*)::int as n from public.categories where family_id = $1 and name = 'Rendimentos de investimentos'`, [fam]))[0]!.n).toBe(1)
+    expect((await old.admin(`select count(*)::int as n from public.categories where family_id = $1 and name = 'Rendimentos'`, [fam]))[0]!.n).toBe(1)
     await old.db.close()
   })
 })

@@ -10,6 +10,7 @@ import { SignUpPage } from '@/features/auth/SignUpPage'
 import { CardDetailPage } from '@/features/cards/CardDetailPage'
 import { CardsPage } from '@/features/cards/CardsPage'
 import { InvoicePage } from '@/features/cards/InvoicePage'
+import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { InvestmentDetailPage } from '@/features/investments/InvestmentDetailPage'
 import { InvestmentsPage } from '@/features/investments/InvestmentsPage'
@@ -56,6 +57,7 @@ export function AppRoutes() {
             <Route path="/cartoes/:id/faturas/:month" element={<InvoicePage />} />
             <Route path="/familia" element={<FamilyPage />} />
             <Route path="/conta" element={<AccountPage />} />
+            <Route path="/conta/categorias" element={<CategoriesPage />} />
           </Route>
         </Route>
       </Route>

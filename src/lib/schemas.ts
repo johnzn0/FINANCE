@@ -54,6 +54,14 @@ export const walletSchema = z.object({
   kind: z.enum(['bank_account', 'meal_voucher', 'cash', 'other'], { error: 'Escolha o tipo da carteira.' }),
 })
 
+/** Categoria própria. Ícone e cor vêm de listas fechadas (features/categories/catalog.ts); o banco confere de novo. */
+export const categorySchema = z.object({
+  name: z.string().trim().min(1, 'Dê um nome à categoria.').max(40, 'Use no máximo 40 caracteres.'),
+  kind: z.enum(['expense', 'income'], { error: 'Escolha o tipo.' }),
+  icon: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Escolha um ícone.').max(40),
+  color: z.enum(['blue', 'cyan', 'indigo', 'violet', 'pink', 'amber', 'brown', 'slate'], { error: 'Escolha uma cor.' }),
+})
+
 export type FieldErrors = Record<string, string>
 export type ParseResult<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors }
 

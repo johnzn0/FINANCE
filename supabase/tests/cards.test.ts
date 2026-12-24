@@ -8,7 +8,7 @@ let anaMain: string
 let anaVoucher: string
 let betoMain: string
 let caioMain: string
-let food: string // categoria de despesa "Alimentação"
+let food: string // categoria de despesa "Mercado"
 let salary: string // categoria de receita (inválida para compra)
 
 const today = async (n = 0, tz = 'America/Sao_Paulo') =>
@@ -75,7 +75,7 @@ beforeAll(async () => {
   betoMain = (await admin(`select id from public.wallets where owner_id = $1`, [ids.beto]))[0]!.id
   caioMain = (await admin(`select id from public.wallets where owner_id = $1`, [ids.caio]))[0]!.id
   anaVoucher = (await as(ids.ana, `select public.create_wallet($1,'Vale','meal_voucher','private') as id`, [familyId]))[0]!.id
-  food = (await admin(`select id from public.categories where family_id = $1 and name = 'Alimentação'`, [familyId]))[0]!.id
+  food = (await admin(`select id from public.categories where family_id = $1 and name = 'Mercado'`, [familyId]))[0]!.id
   salary = (await admin(`select id from public.categories where family_id = $1 and name = 'Salário'`, [familyId]))[0]!.id
   await as(ids.ana, `select public.create_transaction($1,'income',10000000,'Saldo','2025-01-02')`, [anaMain])
   await as(ids.beto, `select public.create_transaction($1,'income',10000000,'Saldo','2025-01-02')`, [betoMain])

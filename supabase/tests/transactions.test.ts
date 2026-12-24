@@ -45,7 +45,7 @@ beforeAll(async () => {
   sharedEdit = (await admin(`select id from public.wallets where name = 'Mercado (editar)'`))[0]!.id
   await admin(`insert into public.wallet_members (wallet_id, family_id, user_id, permission) values ($1, $3, $4, 'view'), ($2, $3, $4, 'edit')`, [sharedView, sharedEdit, familyId, ids.beto])
 
-  catFood = (await admin(`select id from public.categories where family_id = $1 and name = 'Alimentação'`, [familyId]))[0]!.id
+  catFood = (await admin(`select id from public.categories where family_id = $1 and name = 'Mercado'`, [familyId]))[0]!.id
   catSalary = (await admin(`select id from public.categories where family_id = $1 and name = 'Salário'`, [familyId]))[0]!.id
 })
 
@@ -56,7 +56,7 @@ afterAll(async () => {
 describe('categorias padrão', () => {
   it('create_family semeia categorias de receita e despesa', async () => {
     const rows = await ctx.as(ids.ana, `select kind, count(*)::int as n from public.categories group by kind order by kind`)
-    expect(rows).toEqual([{ kind: 'expense', n: 8 }, { kind: 'income', n: 3 }]) // 8 de despesa; 2 de receita + "Rendimentos de investimentos"
+    expect(rows).toEqual([{ kind: 'expense', n: 21 }, { kind: 'income', n: 9 }]) // lista padrão da migração 17
   })
 
   it('cada núcleo só vê as próprias categorias', async () => {
@@ -289,7 +289,7 @@ describe('caminho de atualização (banco da etapa 1 → etapa 4)', () => {
 
     for (const f of files.slice(3)) await old.db.exec((await import('./helpers')).readMigration(f))
 
-    expect((await old.admin(`select count(*)::int as n from public.categories where family_id = $1`, [fam]))[0]!.n).toBe(11)
+    expect((await old.admin(`select count(*)::int as n from public.categories where family_id = $1`, [fam]))[0]!.n).toBe(32) // 30 padrão + "Alimentação" e "Contas e serviços", que já existiam
     expect(Number((await old.as(ids.ana, `select balance_cents from public.wallet_balances where wallet_id = $1`, [w]))[0]!.balance_cents)).toBe(5000)
     await old.as(ids.ana, `select public.create_transaction($1, 'expense', 1000, 'Depois', '2025-06-02')`, [w])
     expect(Number((await old.as(ids.ana, `select balance_cents from public.wallet_balances where wallet_id = $1`, [w]))[0]!.balance_cents)).toBe(4000)
