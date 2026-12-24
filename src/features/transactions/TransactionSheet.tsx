@@ -6,6 +6,7 @@ import { MoneyField } from '@/components/ui/MoneyField'
 import { Notice } from '@/components/ui/Notice'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
+import { CategoryOptions } from '@/features/categories/CategoryOptions'
 import { useWallets } from '@/features/wallets/hooks'
 import { kindLabel } from '@/features/wallets/labels'
 import { cn } from '@/lib/cn'
@@ -133,8 +134,7 @@ function Form({ initialMode, onDone }: { initialMode: TransactionMode; onDone: (
             {writable.map((w) => <option key={w.id} value={w.id}>{w.name} ({kindLabel[w.kind]})</option>)}
           </SelectField>
           <SelectField key={catKind} label="Categoria" name="category_id" defaultValue="" error={errors.category_id}>
-            <option value="">Sem categoria</option>
-            {(categories.data ?? []).filter((c) => c.kind === catKind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <CategoryOptions categories={categories.data ?? []} kind={catKind} />
           </SelectField>
         </>
       )}

@@ -1,5 +1,7 @@
+import { ChevronRight, Tags } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/Notice'
@@ -48,6 +50,17 @@ export function AccountPage() {
           Salvar nome
         </Button>
       </form>
+
+      <div className="mt-12 border-t border-reef pt-6">
+        <Link to="/conta/categorias" className="flex items-center gap-4 rounded-row border border-reef bg-harbor px-4 py-3.5 transition-colors hover:bg-tide/50">
+          <Tags className="size-5 shrink-0 text-accent" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">Categorias</span>
+            <span className="block text-sm text-fog">Criar, editar e arquivar as categorias do núcleo</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-fog" aria-hidden />
+        </Link>
+      </div>
 
       <div className="mt-12 border-t border-reef pt-6">
         <ThemePicker />

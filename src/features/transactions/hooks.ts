@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthContext'
-import { createTransaction, createTransfer, deleteTransaction, fetchCategories, fetchMonthTransactions, updateTransaction } from './api'
+import { fetchCategories } from '@/features/categories/api'
+import { createTransaction, createTransfer, deleteTransaction, fetchMonthTransactions, updateTransaction } from './api'
 
 export function useMonthTransactions(month: string) {
   const { user } = useAuth()

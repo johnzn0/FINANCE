@@ -39,6 +39,18 @@ const messages: Record<string, string> = {
   valuation_not_found: 'Esta avaliação não existe mais.',
   voucher_not_allowed_for_investments: 'O vale-alimentação não pode ser usado em investimentos.',
   linked_to_investment: 'Este lançamento pertence a um movimento de investimento. Altere o movimento.',
+  // Categorias
+  category_not_found: 'Esta categoria não existe ou você não tem acesso a ela.',
+  no_category_access: 'Só quem criou esta categoria ou o administrador do núcleo pode alterá-la.',
+  category_name_taken: 'Já existe uma categoria desse tipo com esse nome.',
+  category_exists_archived: 'Já existe uma categoria arquivada com esse nome. Restaure-a em Conta → Categorias.',
+  category_kind_locked: 'O tipo desta categoria não pode mais mudar. Crie outra com o tipo certo.',
+  category_archived: 'Esta categoria está arquivada. Escolha outra ou restaure-a em Conta → Categorias.',
+  category_in_system_use: 'O app usa esta categoria para os proventos dos investimentos. Ela não pode ser arquivada.',
+  category_name_invalid: 'Dê um nome de até 40 caracteres à categoria.',
+  category_kind_invalid: 'Escolha se a categoria é de despesa ou de receita.',
+  category_icon_invalid: 'Escolha um dos ícones da lista.',
+  category_color_invalid: 'Escolha uma das cores da lista.',
   // Cartões
   card_not_found: 'Este cartão não existe ou você não tem acesso a ele.',
   no_card_access: 'Você não tem permissão para fazer isso neste cartão.',

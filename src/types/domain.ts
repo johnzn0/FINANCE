@@ -37,6 +37,13 @@ export interface Category {
   id: string
   name: string
   kind: 'income' | 'expense'
+  /** Chaves do catálogo em features/categories/catalog.ts. */
+  icon: string
+  color: string
+  /** Preenchida só nas categorias padrão; não muda ao renomear. */
+  systemKey: string | null
+  createdBy: string | null
+  archived: boolean
 }
 
 export interface Transaction {

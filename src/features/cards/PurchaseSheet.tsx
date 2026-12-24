@@ -6,6 +6,7 @@ import { MoneyField } from '@/components/ui/MoneyField'
 import { Notice } from '@/components/ui/Notice'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
+import { CategoryOptions } from '@/features/categories/CategoryOptions'
 import { useCategories } from '@/features/transactions/hooks'
 import { addMonths, formatDateBR, monthLabel, todayISO } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
@@ -90,7 +91,6 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
     return firstMonth && !opts.includes(firstMonth) ? [firstMonth, ...opts] : opts
   }, [suggested, firstMonth])
 
-  const expenseCategories = (categories.data ?? []).filter((c) => c.kind === 'expense')
   const error = create.error ?? update.error ?? remove.error ?? cancel.error
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -178,8 +178,7 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
       )}
 
       <SelectField label="Categoria" name="category_id" defaultValue={purchase?.categoryId ?? ''} error={errors.category_id} hint="A despesa aparece nesta categoria no mês de cada fatura.">
-        <option value="">Sem categoria</option>
-        {expenseCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <CategoryOptions categories={categories.data ?? []} kind="expense" currentId={purchase?.categoryId} />
       </SelectField>
       <TextField label="Observação (opcional)" name="note" autoComplete="off" defaultValue={purchase?.note ?? ''} error={errors.note} />
 

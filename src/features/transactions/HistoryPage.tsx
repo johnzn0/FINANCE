@@ -20,7 +20,7 @@ import { EditTransactionSheet } from './EditTransactionSheet'
 import { mergeEntries } from './entries'
 import type { HistoryItem } from './entries'
 import { useCategories, useMonthTransactions } from './hooks'
-import { isTransfer } from './labels'
+import { isNeutral, isTransfer } from './labels'
 import { useNewTransaction } from './sheetContext'
 import { monthTotals } from './totals'
 import { TransactionRow } from './TransactionRow'
@@ -35,6 +35,7 @@ export function HistoryPage() {
   const [month, setMonth] = useState(currentMonth())
   const [walletId, setWalletId] = useState('')
   const [kind, setKind] = useState<KindFilter>('all')
+  const [categoryId, setCategoryId] = useState('') // '' = todas · 'none' = sem categoria
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Transaction | null>(null)
 
@@ -47,7 +48,16 @@ export function HistoryPage() {
 
   const cardName = useMemo(() => new Map((cards.data ?? []).map((c) => [c.id, c.name])), [cards.data])
   const walletName = useMemo(() => new Map((wallets.data ?? []).map((w) => [w.id, w.name])), [wallets.data])
-  const categoryName = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c.name])), [categories.data])
+  const categoryById = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c])), [categories.data])
+
+  const categoryGroups = useMemo(() => {
+    const all = categories.data ?? []
+    return [
+      { label: 'Despesas', items: all.filter((c) => c.kind === 'expense' && !c.archived) },
+      { label: 'Receitas', items: all.filter((c) => c.kind === 'income' && !c.archived) },
+      { label: 'Arquivadas', items: all.filter((c) => c.archived) },
+    ].filter((g) => g.items.length > 0)
+  }, [categories.data])
 
   const filtered = useMemo(() => {
     const q = plain(search.trim())
@@ -55,10 +65,12 @@ export function HistoryPage() {
       if (walletId && t.walletId !== walletId) return false
       if (kind === 'card') return false
       if (kind === 'transfer' ? !isTransfer(t) : kind !== 'all' && t.kind !== kind) return false
-      if (q && !plain(`${t.description} ${t.note ?? ''} ${categoryName.get(t.categoryId ?? '') ?? ''}`).includes(q)) return false
+      // neutros (transferência, investimento, pagamento de fatura) não têm categoria por natureza
+      if (categoryId && (categoryId === 'none' ? t.categoryId !== null || isNeutral(t) : t.categoryId !== categoryId)) return false
+      if (q && !plain(`${t.description} ${t.note ?? ''} ${categoryById.get(t.categoryId ?? '')?.name ?? ''}`).includes(q)) return false
       return true
     })
-  }, [txs.data, walletId, kind, search, categoryName])
+  }, [txs.data, walletId, kind, search, categoryId, categoryById])
 
   // Conta de cada cartão: a que paga a fatura. Quem vê a parcela vê o cartão (mesma RLS), então o mapa é completo.
   const cardWallet = useMemo(() => new Map((cards.data ?? []).map((c) => [c.id, c.defaultWalletId])), [cards.data])
@@ -68,9 +80,10 @@ export function HistoryPage() {
   const matchesCard = useCallback((e: CardExpenseEntry) => {
     if (kind !== 'all' && kind !== 'expense' && kind !== 'card') return false
     if (walletId && cardWallet.get(e.cardId) !== walletId) return false
+    if (categoryId && e.categoryId !== (categoryId === 'none' ? null : categoryId)) return false
     const q = plain(search.trim())
-    return !q || plain(`${e.description} ${e.note ?? ''} ${categoryName.get(e.categoryId ?? '') ?? ''} ${cardName.get(e.cardId) ?? ''}`).includes(q)
-  }, [walletId, kind, search, categoryName, cardName, cardWallet])
+    return !q || plain(`${e.description} ${e.note ?? ''} ${categoryById.get(e.categoryId ?? '')?.name ?? ''} ${cardName.get(e.cardId) ?? ''}`).includes(q)
+  }, [walletId, kind, search, categoryId, categoryById, cardName, cardWallet])
 
   const filteredCard = useMemo(() => (cardEntries.data ?? []).filter(matchesCard), [cardEntries.data, matchesCard])
   const filteredUpcoming = useMemo(() => (upcoming.data ?? []).filter(matchesCard), [upcoming.data, matchesCard])
@@ -89,7 +102,7 @@ export function HistoryPage() {
     return [...map.entries()]
   }, [filtered, filteredCard])
 
-  const hasFilters = Boolean(walletId || kind !== 'all' || search.trim())
+  const hasFilters = Boolean(walletId || categoryId || kind !== 'all' || search.trim())
   const maxMonth = addMonths(currentMonth(), 12)
 
   return (
@@ -129,6 +142,15 @@ export function HistoryPage() {
           <option value="card">Cartão</option>
           <option value="transfer">Transferências</option>
         </select>
+        <select aria-label="Filtrar por categoria" className={cn(small, 'w-auto flex-1 basis-full sm:basis-40')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">Todas as categorias</option>
+          <option value="none">Sem categoria</option>
+          {categoryGroups.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </optgroup>
+          ))}
+        </select>
         <input type="search" aria-label="Buscar lançamentos" placeholder="Buscar" className={cn(small, 'w-full basis-full sm:basis-48 sm:flex-1')} value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
@@ -159,7 +181,7 @@ export function HistoryPage() {
           <p className="text-fog">{hasFilters ? 'Nada encontrado com esses filtros.' : 'Nenhum lançamento neste mês.'}</p>
           <div className="mt-4">
             {hasFilters ? (
-              <Button variant="secondary" onClick={() => { setWalletId(''); setKind('all'); setSearch('') }}>Limpar filtros</Button>
+              <Button variant="secondary" onClick={() => { setWalletId(''); setKind('all'); setCategoryId(''); setSearch('') }}>Limpar filtros</Button>
             ) : (
               <Button onClick={() => openNew()}>Novo lançamento</Button>
             )}
@@ -173,9 +195,9 @@ export function HistoryPage() {
           <ul className="mt-2 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
             {items.map((i) =>
               i.type === 'tx' ? (
-                <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} categoryName={categoryName.get(i.t.categoryId ?? '')} onSelect={setSelected} />
+                <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} category={categoryById.get(i.t.categoryId ?? '')} onSelect={setSelected} />
               ) : (
-                <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} categoryName={categoryName.get(i.e.categoryId ?? '')} />
+                <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} category={categoryById.get(i.e.categoryId ?? '')} />
               ),
             )}
           </ul>

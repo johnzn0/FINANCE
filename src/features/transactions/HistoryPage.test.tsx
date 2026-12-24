@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CardExpenseEntry, Transaction } from '@/types/domain'
+import type { CardExpenseEntry, Category, Transaction } from '@/types/domain'
 import { HistoryPage } from './HistoryPage'
 
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -14,22 +14,24 @@ const entry = (over: Partial<CardExpenseEntry>): CardExpenseEntry => ({
 })
 
 const txs = [
-  tx({ id: 't1', kind: 'income', amountCents: 500000, description: 'Salário' }),
-  tx({ id: 't2', kind: 'expense', amountCents: 10000, description: 'Padaria' }),
+  tx({ id: 't1', kind: 'income', amountCents: 500000, description: 'Salário do mês', categoryId: 'k4' }),
+  tx({ id: 't2', kind: 'expense', amountCents: 10000, description: 'Padaria', categoryId: 'k2' }),
   tx({ id: 't3', kind: 'card_payment', amountCents: 30000, description: 'Pagamento da fatura Nubank 12/2026' }),
   tx({ id: 't4', walletId: 'w2', kind: 'expense', amountCents: 700, description: 'Feira' }),
 ]
 const entries = [
   entry({ id: 'e1', description: 'Geladeira', number: 2, count: 10, amountCents: 20000 }),
   entry({ id: 'e2', description: 'Devolução', kind: 'refund', amountCents: 5000 }),
-  entry({ id: 'e3', cardId: 'c2', description: 'Livro', amountCents: 4000 }), // à vista, cartão da conta w2
-  entry({ id: 'e4', cardId: 'c3', description: 'Sem dono', amountCents: 900 }), // cartão sem conta vinculada
+  entry({ id: 'e3', cardId: 'c2', description: 'Livro', amountCents: 4000, categoryId: 'k1' }), // à vista, cartão da conta w2
+  entry({ id: 'e4', cardId: 'c3', description: 'Sem dono', amountCents: 900, categoryId: 'k3' }), // cartão sem conta vinculada
 ]
 let upcoming: CardExpenseEntry[] = []
+const cat = (id: string, name: string, over: Partial<Category> = {}): Category => ({ id, name, kind: 'expense', icon: 'tag', color: 'slate', systemKey: null, createdBy: null, archived: false, ...over })
+const categories = [cat('k1', 'Casa'), cat('k2', 'Mercado'), cat('k3', 'Antiga', { archived: true }), cat('k4', 'Salário', { kind: 'income' })]
 
 vi.mock('./hooks', () => ({
   useMonthTransactions: () => ({ data: txs, isPending: false, isError: false }),
-  useCategories: () => ({ data: [] }),
+  useCategories: () => ({ data: categories }),
   useUpdateTransaction: () => ({}),
   useDeleteTransaction: () => ({}),
 }))
@@ -127,5 +129,24 @@ describe('Histórico com cartão', () => {
     expect(screen.getByRole('button', { name: 'Ver fevereiro de 2027' })).toBeInTheDocument()
     byWallet('w3')
     expect(screen.queryByText(/próxima/)).not.toBeInTheDocument()
+  })
+
+  it('filtro por categoria vale para lançamentos e cartão, inclusive arquivada e "Sem categoria"', () => {
+    renderPage()
+    const byCategory = (v: string) => fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: v } })
+    byCategory('k1')
+    expect(screen.getByText('Livro')).toBeInTheDocument()
+    expect(screen.queryByText('Padaria')).not.toBeInTheDocument()
+    expect(totalOf('Despesas')).toMatch(/40,00/)
+    byCategory('k2')
+    expect(screen.getByText('Padaria')).toBeInTheDocument()
+    expect(screen.queryByText('Livro')).not.toBeInTheDocument()
+    byCategory('k3')
+    expect(screen.getByRole('option', { name: 'Antiga' }).closest('optgroup')).toHaveAttribute('label', 'Arquivadas')
+    expect(screen.getByText('Sem dono')).toBeInTheDocument()
+    byCategory('none')
+    expect(screen.getByText('Geladeira')).toBeInTheDocument()
+    expect(screen.getByText('Feira')).toBeInTheDocument()
+    expect(screen.queryByText('Pagamento da fatura Nubank 12/2026')).not.toBeInTheDocument() // neutro não tem categoria
   })
 })

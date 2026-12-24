@@ -45,7 +45,7 @@ export function DashboardPage() {
   const latest = mergeEntries(txs, cardEntries.data ?? []).slice(0, 5)
   const cardName = new Map((cards.data ?? []).map((c) => [c.id, c.name]))
   const walletName = new Map(list.map((w) => [w.id, w.name]))
-  const categoryName = new Map((categories.data ?? []).map((c) => [c.id, c.name]))
+  const categoryById = new Map((categories.data ?? []).map((c) => [c.id, c]))
 
   return (
     <div>
@@ -133,9 +133,9 @@ export function DashboardPage() {
                     <ul aria-labelledby="ultimas" className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
                       {latest.map((i) =>
                         i.type === 'tx' ? (
-                          <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} categoryName={categoryName.get(i.t.categoryId ?? '')} />
+                          <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} category={categoryById.get(i.t.categoryId ?? '')} />
                         ) : (
-                          <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} categoryName={categoryName.get(i.e.categoryId ?? '')} />
+                          <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} category={categoryById.get(i.e.categoryId ?? '')} />
                         ),
                       )}
                     </ul>
