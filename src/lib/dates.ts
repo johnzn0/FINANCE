@@ -50,3 +50,7 @@ export function dayLabel(iso: string, today = todayISO()): string {
 
 /** "2026-12-05" → "05/12/2026". */
 export const formatDateBR = (iso: string) => iso.split('-').reverse().join('/')
+
+/** "05/12" no ano de hoje; com o ano nos demais. */
+export const formatDateShort = (iso: string, today = todayISO()) =>
+  iso.slice(0, 4) === today.slice(0, 4) ? formatDateBR(iso).slice(0, 5) : formatDateBR(iso)

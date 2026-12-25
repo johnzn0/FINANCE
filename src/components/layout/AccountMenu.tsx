@@ -40,7 +40,7 @@ export function AccountMenu({ initial, extra = [] }: { initial: string; extra?: 
         aria-haspopup="true"
         aria-describedby={here ? 'account-menu-here' : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="relative grid size-10 place-items-center rounded-full bg-tide font-display text-lg"
+        className="relative grid size-11 place-items-center rounded-full bg-tide font-display text-lg"
       >
         {initial}
         {here && <span data-testid="menu-here-dot" aria-hidden className="absolute right-0 top-0 size-3 rounded-full bg-accent ring-2 ring-abyss" />}

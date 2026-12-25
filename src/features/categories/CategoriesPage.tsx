@@ -2,12 +2,11 @@ import { ArrowLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
-import { Notice } from '@/components/ui/Notice'
+import { LoadError } from '@/components/ui/LoadError'
 import { useAuth } from '@/features/auth/AuthContext'
 import { useFamily } from '@/features/families/hooks'
 import { useCategories } from '@/features/transactions/hooks'
 import { cn } from '@/lib/cn'
-import { friendlyError } from '@/lib/errors'
 import type { Category } from '@/types/domain'
 import { CategoryIcon } from './CategoryIcon'
 import { CategorySheet } from './CategorySheet'
@@ -87,7 +86,7 @@ export function CategoriesPage() {
       </div>
 
       {categories.isPending && <p className="mt-8 text-fog">Carregando…</p>}
-      {categories.isError && <div className="mt-8"><Notice tone="error">{friendlyError(categories.error)}</Notice></div>}
+      <LoadError queries={[categories]} className="mt-8" />
       {active.length > 0 && <ul className={listClass}>{active.map(row)}</ul>}
       {!isAdmin && categories.data && <p className="mt-3 text-sm text-fog">Você pode editar as categorias que criou. As demais, só o administrador do núcleo.</p>}
 

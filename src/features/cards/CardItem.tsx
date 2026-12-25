@@ -1,10 +1,9 @@
 import { ChevronRight, CreditCard } from 'lucide-react'
 import { Link } from 'react-router'
-import { formatDateBR } from '@/lib/dates'
 import { formatCents } from '@/lib/money'
 import type { Card } from '@/types/domain'
 import { StatusBadge } from './StatusBadge'
-import { openMonthText } from './labels'
+import { dueInfo, openMonthText } from './labels'
 
 /** Linha de cartão na lista: fatura aberta, próximo vencimento e limite disponível (tudo vindo do banco). */
 export function CardItem({ card: c }: { card: Card }) {
@@ -23,7 +22,7 @@ export function CardItem({ card: c }: { card: Card }) {
           </p>
           {s.nextDue ? (
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fog">
-              <span>Próximo vencimento {formatDateBR(s.nextDue.dueOn)} · <span className="tabular-nums text-foam">{formatCents(s.nextDue.dueCents)}</span></span>
+              <span>{dueInfo(s.nextDue.dueOn).text} · <span className="tabular-nums text-foam">{formatCents(s.nextDue.dueCents)}</span></span>
               <StatusBadge status={s.nextDue.status} />
             </p>
           ) : (

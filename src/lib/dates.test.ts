@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, currentMonth, dayLabel, monthBounds, monthLabel, todayISO } from './dates'
+import { addDays, addMonths, currentMonth, dayLabel, monthBounds, monthLabel, todayISO, formatDateShort } from './dates'
 
 describe('datas', () => {
   it('todayISO usa o calendário local, mesmo perto da meia-noite', () => {
@@ -31,5 +31,12 @@ describe('datas', () => {
     expect(dayLabel('2026-12-09', '2026-12-10')).toBe('Ontem')
     expect(dayLabel('2026-12-05', '2026-12-10')).toBe('sábado, 5 de dezembro')
     expect(dayLabel('2025-12-05', '2026-12-10')).toContain('2025')
+  })
+})
+
+describe('formatDateShort', () => {
+  it('omite o ano quando é o ano de hoje', () => {
+    expect(formatDateShort('2026-12-05', '2026-12-14')).toBe('05/12')
+    expect(formatDateShort('2027-01-05', '2026-12-14')).toBe('05/01/2027')
   })
 })

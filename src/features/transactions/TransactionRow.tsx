@@ -1,9 +1,9 @@
-import { CategoryLabel } from '@/features/categories/CategoryIcon'
 import { cn } from '@/lib/cn'
 import { formatCents } from '@/lib/money'
 import type { Category, Transaction } from '@/types/domain'
 import { todayISO } from '@/lib/dates'
 import { isInflow, isNeutral, kindText } from './labels'
+import { RowIcon } from './RowIcon'
 
 interface Props {
   transaction: Transaction
@@ -18,7 +18,7 @@ export function TransactionRow({ transaction: t, walletName, category, onSelect 
   const amount = (
     <span
       className={cn(
-        'font-display text-lg font-medium tabular-nums',
+        'shrink-0 font-display text-lg font-medium tabular-nums',
         isNeutral(t) ? 'text-sky' : inflow ? 'text-ledger' : 'text-coral',
       )}
     >
@@ -28,10 +28,11 @@ export function TransactionRow({ transaction: t, walletName, category, onSelect 
   )
   const body = (
     <>
+      <RowIcon category={category} kind={t.kind} />
       <div className="min-w-0 flex-1 text-left">
         <p className="line-clamp-2 break-words font-medium">{t.description}</p>
-        <p className="truncate text-sm text-fog">
-          {category ? <CategoryLabel category={category} /> : isNeutral(t) ? kindText[t.kind] : 'Sem categoria'} · {walletName}
+        <p className="break-words text-sm text-fog">
+          {category ? category.name : isNeutral(t) ? kindText[t.kind] : 'Sem categoria'} · {walletName}
           {t.occurredOn > todayISO() && ' · agendado'}
         </p>
         {note && <p className="line-clamp-2 break-words text-sm text-fog">{note}</p>}
@@ -45,12 +46,12 @@ export function TransactionRow({ transaction: t, walletName, category, onSelect 
         <button
           type="button"
           onClick={() => onSelect(t)}
-          className="flex w-full items-center gap-4 px-4 py-3.5 transition-colors hover:bg-tide/50"
+          className="flex w-full items-center gap-3 px-3.5 py-3 transition-colors hover:bg-tide/50"
         >
           {body}
         </button>
       ) : (
-        <div className="flex items-center gap-4 px-4 py-3.5">{body}</div>
+        <div className="flex items-center gap-3 px-3.5 py-3">{body}</div>
       )}
     </li>
   )

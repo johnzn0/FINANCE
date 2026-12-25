@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Notice } from '@/components/ui/Notice'
+import { LoadError } from '@/components/ui/LoadError'
 import { useWallets } from '@/features/wallets/hooks'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
-import { friendlyError } from '@/lib/errors'
 import { formatCents } from '@/lib/money'
 import type { Investment, InvestmentMovement } from '@/types/domain'
 import { EditMovementSheet } from './EditMovementSheet'
@@ -22,7 +21,7 @@ export function InvestmentHistory({ investment }: { investment: Investment }) {
     <section aria-labelledby="mov-title" className="mt-10">
       <h2 id="mov-title" className="text-lg font-semibold">Movimentos</h2>
       {movements.isPending && <p className="mt-3 text-fog">Carregando…</p>}
-      {movements.isError && <div className="mt-3"><Notice tone="error">{friendlyError(movements.error)}</Notice></div>}
+      <LoadError queries={[movements]} className="mt-3" />
       {movements.data?.length === 0 && <p className="mt-3 text-fog">Nenhum movimento ainda.</p>}
       {movements.data && movements.data.length > 0 && (
         <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">

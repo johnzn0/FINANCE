@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
 import { useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/lib/cn'
@@ -87,7 +88,7 @@ export function FamilyPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Integrantes</h2>
         {members.isPending && <p className="mt-3 text-fog">Carregando…</p>}
-        {members.isError && <div className="mt-3"><Notice tone="error">{friendlyError(members.error)}</Notice></div>}
+        <LoadError queries={[members]} className="mt-3" />
         <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
           {members.data?.map((m) => (
             <li key={m.userId} className="flex items-center gap-4 px-4 py-3.5">

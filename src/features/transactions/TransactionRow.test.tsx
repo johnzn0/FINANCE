@@ -59,3 +59,10 @@ describe('TransactionRow: cores e observação', () => {
     expect(r.container.querySelectorAll('p')).toHaveLength(2)
   })
 })
+
+describe('TransactionRow: leitura no celular', () => {
+  it('categoria e carteira quebram linha em vez de cortar', () => {
+    row({})
+    expect(screen.getByText(/Conta principal/)).not.toHaveClass('truncate')
+  })
+})

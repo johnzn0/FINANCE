@@ -1,9 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Notice } from '@/components/ui/Notice'
+import { LoadError } from '@/components/ui/LoadError'
 import { useAuth } from '@/features/auth/AuthContext'
-import { friendlyError } from '@/lib/errors'
 import { CreateWalletDialog } from './CreateWalletDialog'
 import { useWallets } from './hooks'
 import { WalletRow } from './WalletRow'
@@ -30,11 +29,7 @@ export function WalletsPage() {
       </div>
 
       {wallets.isPending && <p className="mt-8 text-fog">Carregando…</p>}
-      {wallets.isError && (
-        <div className="mt-8">
-          <Notice tone="error">{friendlyError(wallets.error)}</Notice>
-        </div>
-      )}
+      <LoadError queries={[wallets]} className="mt-8" />
 
       {wallets.data && (
         <>

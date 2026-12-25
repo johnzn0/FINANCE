@@ -2,6 +2,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
@@ -13,7 +14,7 @@ import { CardParticipantsSheet } from './CardParticipantsSheet'
 import { PurchaseSheet } from './PurchaseSheet'
 import { StatusBadge } from './StatusBadge'
 import { useArchiveCard, useCardInvoices, useCards } from './hooks'
-import { canManage, canWrite, cycleText, openMonthText } from './labels'
+import { canManage, canWrite, cycleText, dueInfo, openMonthText } from './labels'
 
 function Metric({ label, value, tone }: { label: string; value: string; tone?: 'bad' | undefined }) {
   return (
@@ -35,7 +36,7 @@ export function CardDetailPage() {
   const [confirming, setConfirming] = useState(false)
 
   if (cards.isPending) return <p className="text-fog">Carregando…</p>
-  if (cards.isError) return <Notice tone="error">{friendlyError(cards.error)}</Notice>
+  if (cards.isError) return <LoadError queries={[cards]} />
   const card = cards.data?.find((c) => c.id === id)
   if (!card) {
     return (
@@ -61,7 +62,11 @@ export function CardDetailPage() {
       <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
         <Metric label={`Fatura aberta (${openMonthText(s.openMonth)})`} value={formatCents(s.openTotalCents)} />
         <Metric label="Fecha em" value={s.openClosingOn ? formatDateBR(s.openClosingOn) : '—'} />
-        <Metric label="Próximo vencimento" value={s.nextDue ? `${formatDateBR(s.nextDue.dueOn)} · ${formatCents(s.nextDue.dueCents)}` : 'Nada a pagar'} tone={s.nextDue?.status === 'overdue' ? 'bad' : undefined} />
+        {s.nextDue ? (
+          <Metric label={dueInfo(s.nextDue.dueOn).text} value={formatCents(s.nextDue.dueCents)} tone={dueInfo(s.nextDue.dueOn).late ? 'bad' : undefined} />
+        ) : (
+          <Metric label="Próximo vencimento" value="Nada a pagar" />
+        )}
         <Metric label="Em aberto (com parcelas futuras)" value={formatCents(s.outstandingCents)} />
         {s.availableCents !== null && card.limitCents !== null && (
           <Metric label={`Limite disponível de ${formatCents(card.limitCents)}`} value={formatCents(s.availableCents)} tone={s.availableCents < 0 ? 'bad' : undefined} />
@@ -72,7 +77,7 @@ export function CardDetailPage() {
       {!card.defaultWalletId && !card.archived && canManage(card) && (
         <div className="mt-6 rounded-row border border-reef bg-harbor px-4 py-3 text-sm text-fog">
           <p>Este cartão não tem conta vinculada. Escolha a conta que paga a fatura para as compras aparecerem no histórico dela.</p>
-          <button type="button" onClick={() => setSheet('edit')} className="mt-1 min-h-6 font-medium text-accent hover:underline">Vincular conta</button>
+          <button type="button" onClick={() => setSheet('edit')} className="min-h-11 font-medium text-accent hover:underline">Vincular conta</button>
         </div>
       )}
 
@@ -85,7 +90,7 @@ export function CardDetailPage() {
       <section className="mt-10" aria-labelledby="faturas">
         <h2 id="faturas" className="text-lg font-semibold">Faturas</h2>
         {invoices.isPending && <p className="mt-3 text-fog">Carregando…</p>}
-        {invoices.isError && <div className="mt-3"><Notice tone="error">{friendlyError(invoices.error)}</Notice></div>}
+        <LoadError queries={[invoices]} className="mt-3" />
         {invoices.data && invoices.data.length === 0 && (
           <div className="mt-3 rounded-sheet border border-reef bg-harbor p-6 text-center">
             <p className="text-fog">Nenhuma compra neste cartão ainda.</p>
@@ -101,7 +106,7 @@ export function CardDetailPage() {
                     <p className="font-medium first-letter:uppercase">{monthLabel(inv.month)}</p>
                     <p className="flex flex-wrap items-center gap-2 text-sm text-fog">
                       <span>vence {formatDateBR(inv.dueOn)}</span>
-                      <StatusBadge status={inv.status} overdue={inv.isOverdue} />
+                      <StatusBadge status={inv.status} overdue={inv.isOverdue} future={inv.month > s.openMonth} />
                     </p>
                   </div>
                   <span className="font-display text-lg font-medium tabular-nums">{formatCents(inv.totalCents)}</span>
