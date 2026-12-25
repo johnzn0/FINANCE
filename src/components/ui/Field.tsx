@@ -7,19 +7,35 @@ export const controlClass =
   'block w-full min-h-11 rounded-field border bg-harbor px-3.5 text-foam placeholder:text-fog transition-colors ' +
   'border-fog/75 hover:border-fog focus-visible:border-accent aria-[invalid=true]:border-coral'
 
+/** Marca o campo que recebe o foco quando a janela (Sheet) abre. */
+export const AUTOFOCUS_ATTR = 'data-autofocus'
+
 interface Shared {
   label: string
   error?: string | undefined
   hint?: ReactNode
+  /** Rótulo dentro do campo, à esquerda: economiza uma linha em formulários curtos. */
+  inline?: boolean | undefined
 }
 
-export function FieldShell({ id, label, error, hint, children }: Shared & { id: string; children: ReactNode }) {
+export function FieldShell({ id, label, error, hint, inline, children }: Shared & { id: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foam">
-        {label}
-      </label>
-      {children}
+      {inline ? (
+        <div className="relative">
+          <label htmlFor={id} className="pointer-events-none absolute inset-y-0 left-3.5 z-1 flex items-center text-sm text-fog">
+            {label}
+          </label>
+          {children}
+        </div>
+      ) : (
+        <>
+          <label htmlFor={id} className="block text-sm font-medium text-foam">
+            {label}
+          </label>
+          {children}
+        </>
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className="text-sm text-fog">
           {hint}
@@ -34,13 +50,15 @@ export function FieldShell({ id, label, error, hint, children }: Shared & { id: 
   )
 }
 
-export function TextField({ label, error, hint, className, ...rest }: Shared & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, error, hint, inline, className, autoFocus, ...rest }: Shared & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
   return (
-    <FieldShell id={id} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint} inline={inline}>
       <input
         id={id}
-        className={cn(controlClass, className)}
+        autoFocus={autoFocus}
+        {...{ [AUTOFOCUS_ATTR]: autoFocus ? '' : undefined }}
+        className={cn(controlClass, inline && 'pl-24 text-right', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...rest}
@@ -61,13 +79,13 @@ export function Select({ className, controlClassName, children, ...rest }: Selec
   )
 }
 
-export function SelectField({ label, error, hint, className, children, ...rest }: Shared & SelectHTMLAttributes<HTMLSelectElement>) {
+export function SelectField({ label, error, hint, inline, className, children, ...rest }: Shared & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId()
   return (
-    <FieldShell id={id} label={label} error={error} hint={hint}>
+    <FieldShell id={id} label={label} error={error} hint={hint} inline={inline}>
       <Select
         id={id}
-        controlClassName={className}
+        controlClassName={cn(inline && 'pl-24 text-right [text-align-last:right]', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...rest}

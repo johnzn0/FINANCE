@@ -62,7 +62,7 @@ function Form({ investment: inv, movement: m, onClose }: { investment: Investmen
       {isPositionKind(m.kind) && byQuantity && (
         <TextField label="Quantidade" name="quantity" inputMode="decimal" autoComplete="off" defaultValue={m.quantity ? formatDecimal(decFromApi(m.quantity)) : ''} error={errors.quantity} />
       )}
-      <MoneyField label="Valor" value={amount} onChange={(c) => { setAmount(c); clear('amount_cents') }} error={errors.amount_cents} autoFocus />
+      <MoneyField label="Valor" value={amount} onChange={(c) => { setAmount(c); clear('amount_cents') }} error={errors.amount_cents} />
       {isPositionKind(m.kind) && <MoneyField label="Taxas e corretagem (opcional)" name="fees_cents" value={fees} onChange={setFees} />}
       {isIncomeKind(m.kind) && <MoneyField label="IR retido (opcional)" name="tax_cents" value={tax} onChange={setTax} />}
       <TextField label="Observação (opcional)" name="note" defaultValue={m.note ?? ''} autoComplete="off" error={errors.note} />

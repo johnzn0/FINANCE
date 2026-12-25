@@ -8,6 +8,8 @@ import { installFakeSupabase, seed } from './fake-supabase'
  * e o axe não acha violações.
  */
 const dest = { '/carteiras': 'Carteiras', '/investimentos': 'Investimentos', '/cartoes': 'Cartões' } as const
+/** Na barra, o nome curto; no menu, o completo. */
+const inBar = { ...dest, '/investimentos': 'Investir' } as const
 const keys = Object.keys(dest) as (keyof typeof dest)[]
 const pairs = keys.flatMap((a) => keys.filter((b) => b !== a).map((b) => [a, b] as const))
 
@@ -21,7 +23,7 @@ for (const width of [320, 360, 390]) {
       await installFakeSupabase(page, seed({ withCard: true }))
       await page.goto('/')
       const bar = page.getByRole('navigation', { name: 'Principal' }).last()
-      await expect(bar.getByRole('link')).toHaveText(['Início', 'Histórico', dest[a], dest[b]])
+      await expect(bar.getByRole('link')).toHaveText(['Início', 'Histórico', inBar[a], inBar[b]])
 
       // rótulo inteiro: nenhum link da barra corta o texto
       const clipped = await bar.getByRole('link').evaluateAll((els) =>
@@ -31,7 +33,7 @@ for (const width of [320, 360, 390]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
       // teclado: cada aba recebe foco com contorno visível
-      for (const name of ['Início', 'Histórico', dest[a], dest[b]]) {
+      for (const name of ['Início', 'Histórico', inBar[a], inBar[b]]) {
         const link = bar.getByRole('link', { name, exact: true })
         await link.focus()
         await page.keyboard.press('Shift+Tab')

@@ -145,12 +145,16 @@ export function HistoryPage() {
           className="px-4 sm:hidden"
           aria-expanded={showFilters}
           aria-controls={filtersId}
-          aria-label={activeFilters === 0 ? 'Filtrar' : `Filtrar, ${activeFilters} ${activeFilters === 1 ? 'ativo' : 'ativos'}`}
           onClick={() => setShowFilters((v) => !v)}
         >
           <SlidersHorizontal className="size-4" aria-hidden />
           Filtrar
-          {activeFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-ink">{activeFilters}</span>}
+          {activeFilters > 0 && (
+            <>
+              <span className="sr-only">, {activeFilters} {activeFilters === 1 ? 'ativo' : 'ativos'}</span>
+              <span className="grid size-5 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-ink" aria-hidden>{activeFilters}</span>
+            </>
+          )}
         </Button>
       </div>
 

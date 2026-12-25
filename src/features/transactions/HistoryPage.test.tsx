@@ -159,7 +159,7 @@ describe('Histórico com cartão', () => {
     expect(document.getElementById(button.getAttribute('aria-controls')!)).toContainElement(screen.getByLabelText('Filtrar por carteira'))
     byWallet('w1')
     byKind('card')
-    expect(screen.getByRole('button', { name: 'Filtrar, 2 ativos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Filtrar\s?, 2 ativos$/ })).toBeInTheDocument()
   })
 
   it('"Limpar filtros" aparece com filtro ativo mesmo havendo resultados, e volta tudo ao mês inteiro', () => {

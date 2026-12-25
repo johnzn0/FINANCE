@@ -99,6 +99,9 @@ Segurança em camadas:
 - **Auditoria**: `transaction_events` guarda quem fez, o quê, e o antes/depois de cada criação, edição e exclusão (visível só para quem enxerga a carteira).
 - **Privacidade**: lançar exige acesso de edição à carteira. O administrador não lê nem lança em carteiras privadas de ninguém.
 - **Categorias padrão** (21 de despesa, 9 de receita) são criadas com o núcleo. Em **Conta → Categorias** dá para criar, editar (nome, tipo, ícone e cor) e arquivar; ver [Categorias](#categorias).
+- **Botão +**: "Pago com" aceita conta, dinheiro, vale ou **cartão**. No cartão, pede as parcelas, diz em qual fatura a compra entra e grava com a mesma função da tela do cartão (`create_card_purchase`); estorno e troca da primeira fatura continuam lá. Os atalhos de categoria saem dos lançamentos deste mês e do anterior.
+- **Nada se perde sem querer**: fechar uma janela com algo digitado (Fechar, Esc, tocar fora, voltar) pergunta antes de descartar.
+- **Falha de rede**: os totais mostram "—" (nunca R$ 0,00) e um aviso único traz "Tentar de novo".
 - Decisão em aberto: o saldo **pode ficar negativo** (aparece em vermelho). Se preferir bloquear para vale e dinheiro em espécie, é uma regra de poucas linhas nas funções do banco.
 
 ## Recuperação de senha

@@ -26,7 +26,7 @@ const linkClass = 'inline-flex min-h-11 items-center text-sm font-medium text-ac
 /** Valor em destaque; `null` = ainda não carregou (ou falhou) e aparece como "—", nunca como R$ 0,00. */
 function Amount({ cents, tone, className }: { cents: number | null; tone?: string | undefined; className?: string }) {
   return (
-    <p className={cn('font-display font-medium tabular-nums', className ?? 'text-2xl', cents !== null && (tone ?? balanceTone(cents)))}>
+    <p className={cn('font-display tabular-nums', className ?? 'text-2xl font-medium', cents !== null && (tone ?? balanceTone(cents)))}>
       {cents === null ? '—' : formatCents(cents)}
     </p>
   )
