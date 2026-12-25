@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
 import { useToast } from '@/components/ui/Toast'
 import { useCategories } from '@/features/transactions/hooks'
@@ -86,8 +87,7 @@ export function InvoicePage() {
   const categoryName = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c.name])), [categories.data])
 
   if (cards.isPending || invoices.isPending) return <p className="text-fog">Carregando…</p>
-  const error = cards.error ?? invoices.error
-  if (error) return <Notice tone="error">{friendlyError(error)}</Notice>
+  if (cards.isError || invoices.isError) return <LoadError queries={[cards, invoices]} />
   if (!card || !invoice) {
     return (
       <div className="space-y-4">
@@ -99,13 +99,13 @@ export function InvoicePage() {
 
   return (
     <div>
-      <Link to={`/cartoes/${card.id}`} className="inline-flex items-center gap-1.5 text-sm text-fog hover:text-foam">
+      <Link to={`/cartoes/${card.id}`} className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-fog hover:text-foam">
         <ArrowLeft className="size-4" aria-hidden />
         {card.name}
       </Link>
       <h1 className="mt-3 text-3xl font-semibold">{invoiceTitle(invoice.month)}</h1>
       <p className="mt-2 flex flex-wrap items-center gap-2 text-fog">
-        <StatusBadge status={invoice.status} overdue={invoice.isOverdue} />
+        <StatusBadge status={invoice.status} overdue={invoice.isOverdue} future={invoice.month > card.summary.openMonth} />
         <span>Fecha em {formatDateBR(invoice.closingOn)} · vence em {formatDateBR(invoice.dueOn)}</span>
       </p>
 
@@ -119,7 +119,7 @@ export function InvoicePage() {
       <section className="mt-10" aria-labelledby="compras">
         <h2 id="compras" className="text-lg font-semibold">Compras e parcelas</h2>
         {entries.isPending && <p className="mt-3 text-fog">Carregando…</p>}
-        {entries.isError && <div className="mt-3"><Notice tone="error">{friendlyError(entries.error)}</Notice></div>}
+        <LoadError queries={[entries]} className="mt-3" />
         {entries.data && entries.data.length === 0 && <p className="mt-3 text-fog">Nenhuma parcela nesta fatura.</p>}
         {entries.data && entries.data.length > 0 && (
           <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
@@ -127,8 +127,8 @@ export function InvoicePage() {
               const body = (
                 <>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{e.description}</p>
-                    <p className="truncate text-sm text-fog">
+                    <p className="break-words font-medium">{e.description}</p>
+                    <p className="break-words text-sm text-fog">
                       {[installmentText(e), `compra em ${formatDateBR(e.purchasedOn)}`, categoryName.get(e.categoryId ?? '')].filter(Boolean).join(' · ')}
                     </p>
                   </div>
@@ -153,7 +153,7 @@ export function InvoicePage() {
 
       <section className="mt-10" aria-labelledby="pagamentos">
         <h2 id="pagamentos" className="text-lg font-semibold">Pagamentos</h2>
-        {payments.isError && <div className="mt-3"><Notice tone="error">{friendlyError(payments.error)}</Notice></div>}
+        <LoadError queries={[payments]} className="mt-3" />
         {payments.data && payments.data.length === 0 && <p className="mt-3 text-fog">Nenhum pagamento registrado.</p>}
         {payments.data && payments.data.length > 0 && (
           <ul className="mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">

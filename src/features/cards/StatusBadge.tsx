@@ -2,8 +2,8 @@ import { cn } from '@/lib/cn'
 import type { InvoiceStatus } from '@/types/domain'
 import { statusLabel, statusTone } from './labels'
 
-/** Status da fatura em texto (nunca só cor). "Parcialmente paga" vencida ganha "· vencida". */
-export function StatusBadge({ status, overdue = false }: { status: InvoiceStatus; overdue?: boolean }) {
+/** Status da fatura em texto (nunca só cor). "Parcialmente paga" vencida ganha "· vencida"; aberta de um mês adiante, "Futura". */
+export function StatusBadge({ status, overdue = false, future = false }: { status: InvoiceStatus; overdue?: boolean; future?: boolean }) {
   const tone = statusTone(status, overdue)
   return (
     <span
@@ -14,7 +14,7 @@ export function StatusBadge({ status, overdue = false }: { status: InvoiceStatus
         tone === 'neutral' && 'border-reef text-fog',
       )}
     >
-      {statusLabel[status]}
+      {future && status === 'open' ? 'Futura' : statusLabel[status]}
       {overdue && status !== 'overdue' ? ' · vencida' : ''}
     </span>
   )

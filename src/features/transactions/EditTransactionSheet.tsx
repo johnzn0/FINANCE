@@ -88,7 +88,7 @@ function EditForm({ transaction: t, onDone }: { transaction: Transaction; onDone
   return (
     <form onSubmit={onSubmit} onChange={(e) => clear(fieldNameOf(e.target))} noValidate className="space-y-5">
       <p className="text-sm text-fog">{kindText[t.kind]} em {wallet?.name}</p>
-      <MoneyField label="Valor" value={cents} onChange={(c) => { setCents(c); clear('amount_cents') }} error={errors.amount_cents} autoFocus />
+      <MoneyField label="Valor" value={cents} onChange={(c) => { setCents(c); clear('amount_cents') }} error={errors.amount_cents} />
       <TextField label="Descrição" name="description" defaultValue={t.description} autoComplete="off" error={errors.description} />
       <SelectField label="Categoria" name="category_id" defaultValue={t.categoryId ?? ''} error={errors.category_id}>
         <CategoryOptions categories={categories.data ?? []} kind={catKind} currentId={t.categoryId} />

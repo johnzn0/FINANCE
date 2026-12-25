@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
+import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
@@ -36,7 +37,7 @@ export function InvestmentDetailPage() {
   const [confirming, setConfirming] = useState(false)
 
   if (investments.isPending) return <p className="text-fog">Carregando…</p>
-  if (investments.isError) return <Notice tone="error">{friendlyError(investments.error)}</Notice>
+  if (investments.isError) return <LoadError queries={[investments]} />
   const inv = investments.data?.find((i) => i.id === id)
   if (!inv) {
     return (
@@ -53,7 +54,7 @@ export function InvestmentDetailPage() {
 
   return (
     <div>
-      <Link to="/investimentos" className="inline-flex items-center gap-1.5 text-sm text-fog hover:text-foam">
+      <Link to="/investimentos" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-fog hover:text-foam">
         <ArrowLeft className="size-4" aria-hidden />
         Investimentos
       </Link>

@@ -84,7 +84,7 @@ function Form({ card, invoice, onClose }: { card: Card; invoice: CardInvoice; on
       <p className="text-sm text-fog">
         Total {formatCents(invoice.totalCents)} · pago {formatCents(invoice.paidCents)} · <span className="text-foam">falta {formatCents(invoice.dueCents)}</span> · vence {formatDateBR(invoice.dueOn)}
       </p>
-      <MoneyField label="Valor do pagamento" value={amount} onChange={(c) => { setAmount(c); clear('amount_cents') }} error={errors.amount_cents} hint="Pode ser parcial. Não pode passar do que falta pagar." autoFocus />
+      <MoneyField label="Valor do pagamento" value={amount} onChange={(c) => { setAmount(c); clear('amount_cents') }} error={errors.amount_cents} hint="Pode ser parcial. Não pode passar do que falta pagar." />
       <SelectField
         label="Pagar com a carteira" name="wallet_id" value={walletId} onChange={(e) => setChosen(e.target.value)} error={errors.wallet_id}
         hint="O vale-alimentação não paga fatura. Sem carteira, a fatura é marcada como paga e nenhum saldo muda."

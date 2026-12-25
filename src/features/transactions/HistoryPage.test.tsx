@@ -123,9 +123,9 @@ describe('Histórico com cartão', () => {
       entry({ id: 'u2', purchaseId: 'p2', cardId: 'c2', month: '2027-02', entryOn: '2027-02-05' }),
     ]
     renderPage()
-    expect(screen.getByText(/2 compras no cartão feitas neste mês entram nas próximas faturas/)).toBeInTheDocument()
+    expect(screen.getByText('2 compras entram nas próximas faturas')).toBeInTheDocument()
     byWallet('w2')
-    expect(screen.getByText(/1 compra no cartão feita neste mês entra em uma próxima fatura/)).toBeInTheDocument()
+    expect(screen.getByText('1 compra entra em uma próxima fatura')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ver fevereiro de 2027' })).toBeInTheDocument()
     byWallet('w3')
     expect(screen.queryByText(/próxima/)).not.toBeInTheDocument()
@@ -148,5 +148,26 @@ describe('Histórico com cartão', () => {
     expect(screen.getByText('Geladeira')).toBeInTheDocument()
     expect(screen.getByText('Feira')).toBeInTheDocument()
     expect(screen.queryByText('Pagamento da fatura Nubank 12/2026')).not.toBeInTheDocument() // neutro não tem categoria
+  })
+
+  it('no celular os filtros ficam atrás de "Filtrar", que diz quantos estão ativos e se o painel está aberto', () => {
+    renderPage()
+    const button = screen.getByRole('button', { name: 'Filtrar' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById(button.getAttribute('aria-controls')!)).toContainElement(screen.getByLabelText('Filtrar por carteira'))
+    byWallet('w1')
+    byKind('card')
+    expect(screen.getByRole('button', { name: /^Filtrar\s?, 2 ativos$/ })).toBeInTheDocument()
+  })
+
+  it('"Limpar filtros" aparece com filtro ativo mesmo havendo resultados, e volta tudo ao mês inteiro', () => {
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument()
+    byWallet('w1')
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.getByLabelText('Filtrar por carteira')).toHaveValue('')
+    expect(screen.getByText('Livro')).toBeInTheDocument()
   })
 })

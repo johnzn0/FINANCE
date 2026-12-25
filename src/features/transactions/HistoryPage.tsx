@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
-import { controlClass } from '@/components/ui/Field'
+import { controlClass, Select } from '@/components/ui/Field'
+import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
 import { CardEntryRow } from '@/features/cards/CardEntryRow'
 import { CARD_MONTH_LIMIT } from '@/features/cards/api'
@@ -12,7 +13,6 @@ import { UpcomingNotice } from '@/features/cards/UpcomingNotice'
 import { useWallets } from '@/features/wallets/hooks'
 import { cn } from '@/lib/cn'
 import { addMonths, currentMonth, dayLabel, monthLabel } from '@/lib/dates'
-import { friendlyError } from '@/lib/errors'
 import { formatCents } from '@/lib/money'
 import type { CardExpenseEntry, Transaction } from '@/types/domain'
 import { MONTH_LIMIT } from './api'
@@ -28,7 +28,6 @@ import { TransactionRow } from './TransactionRow'
 type KindFilter = 'all' | 'income' | 'expense' | 'card' | 'transfer'
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-const small = cn(controlClass, 'min-h-10 py-1.5 text-sm')
 
 export function HistoryPage() {
   const openNew = useNewTransaction()
@@ -38,6 +37,8 @@ export function HistoryPage() {
   const [categoryId, setCategoryId] = useState('') // '' = todas · 'none' = sem categoria
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Transaction | null>(null)
+  const [showFilters, setShowFilters] = useState(false)
+  const filtersId = useId()
 
   const txs = useMonthTransactions(month)
   const wallets = useWallets()
@@ -102,47 +103,75 @@ export function HistoryPage() {
     return [...map.entries()]
   }, [filtered, filteredCard])
 
-  const hasFilters = Boolean(walletId || categoryId || kind !== 'all' || search.trim())
+  const activeFilters = [walletId !== '', kind !== 'all', categoryId !== ''].filter(Boolean).length
+  const hasFilters = activeFilters > 0 || search.trim() !== ''
+  const expenseReady = Boolean(txs.data && cardEntries.data)
+  const clearFilters = () => { setWalletId(''); setKind('all'); setCategoryId(''); setSearch('') }
   const maxMonth = addMonths(currentMonth(), 12)
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Histórico</h1>
+      <h1 className="flex min-h-11 items-center pr-14 text-3xl font-semibold md:pr-0">Histórico</h1>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <Button variant="ghost" className="min-h-10 px-3" aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}>
+      <div className="mt-1 flex items-center justify-between gap-3 md:mt-4">
+        <Button variant="ghost" className="-ml-3 px-3" aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft className="size-5" aria-hidden />
         </Button>
-        <p className="font-display text-xl font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month)}</p>
-        <Button variant="ghost" className="min-h-10 px-3" aria-label="Próximo mês" disabled={month >= maxMonth} onClick={() => setMonth(addMonths(month, 1))}>
+        <p className="text-center font-display text-[clamp(1rem,5.2vw,1.25rem)] font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month)}</p>
+        <Button variant="ghost" className="-mr-3 px-3" aria-label="Próximo mês" disabled={month >= maxMonth} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight className="size-5" aria-hidden />
         </Button>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-4">
+      {/* "—" enquanto falta dado: R$ 0,00 só quando é zero mesmo */}
+      <div className="mt-1 grid grid-cols-2 gap-4 md:mt-4">
         <div>
           <p className="text-sm text-fog">Receitas</p>
-          <p className="font-display text-2xl font-medium tabular-nums text-ledger">{formatCents(totals.income)}</p>
+          <p className={cn('font-display text-[clamp(1.125rem,6vw,1.5rem)] font-medium tabular-nums', txs.data && 'text-ledger')}>{txs.data ? formatCents(totals.income) : '—'}</p>
         </div>
         <div>
           <p className="text-sm text-fog">Despesas</p>
-          <p className="font-display text-2xl font-medium tabular-nums text-coral">{formatCents(totals.expense)}</p>
+          <p className={cn('font-display text-[clamp(1.125rem,6vw,1.5rem)] font-medium tabular-nums', expenseReady && 'text-coral')}>{expenseReady ? formatCents(totals.expense) : '—'}</p>
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <select aria-label="Filtrar por carteira" className={cn(small, 'w-auto flex-1 basis-40')} value={walletId} onChange={(e) => setWalletId(e.target.value)}>
+      <div className="mt-4 flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fog" aria-hidden />
+          <input type="search" aria-label="Buscar lançamentos" placeholder="Buscar" className={cn(controlClass, 'pl-10')} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <Button
+          variant="secondary"
+          className="px-4 sm:hidden"
+          aria-expanded={showFilters}
+          aria-controls={filtersId}
+          onClick={() => setShowFilters((v) => !v)}
+        >
+          <SlidersHorizontal className="size-4" aria-hidden />
+          Filtrar
+          {activeFilters > 0 && (
+            <>
+              <span className="sr-only">, {activeFilters} {activeFilters === 1 ? 'ativo' : 'ativos'}</span>
+              <span className="grid size-5 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-ink" aria-hidden>{activeFilters}</span>
+            </>
+          )}
+        </Button>
+      </div>
+
+      {/* celular: abre com "Filtrar"; telas maiores: sempre à vista */}
+      <div id={filtersId} className={cn('mt-2 flex-wrap items-center gap-2 sm:flex', showFilters ? 'flex' : 'hidden')}>
+        <Select aria-label="Filtrar por carteira" className="flex-1 basis-40" value={walletId} onChange={(e) => setWalletId(e.target.value)}>
           <option value="">Todas as carteiras</option>
           {(wallets.data ?? []).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-        </select>
-        <select aria-label="Filtrar por tipo" className={cn(small, 'w-auto flex-1 basis-36')} value={kind} onChange={(e) => setKind(e.target.value as KindFilter)}>
+        </Select>
+        <Select aria-label="Filtrar por tipo" className="flex-1 basis-36" value={kind} onChange={(e) => setKind(e.target.value as KindFilter)}>
           <option value="all">Todos os tipos</option>
           <option value="income">Receitas</option>
           <option value="expense">Despesas</option>
           <option value="card">Cartão</option>
           <option value="transfer">Transferências</option>
-        </select>
-        <select aria-label="Filtrar por categoria" className={cn(small, 'w-auto flex-1 basis-full sm:basis-40')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        </Select>
+        <Select aria-label="Filtrar por categoria" className="flex-1 basis-full sm:basis-40" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">Todas as categorias</option>
           <option value="none">Sem categoria</option>
           {categoryGroups.map((g) => (
@@ -150,13 +179,12 @@ export function HistoryPage() {
               {g.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </optgroup>
           ))}
-        </select>
-        <input type="search" aria-label="Buscar lançamentos" placeholder="Buscar" className={cn(small, 'w-full basis-full sm:basis-48 sm:flex-1')} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </Select>
+        {activeFilters > 0 && days.length > 0 && <Button variant="ghost" className="px-3" onClick={clearFilters}>Limpar filtros</Button>}
       </div>
 
-      {(txs.isPending || cardEntries.isPending) && <p className="mt-8 text-fog">Carregando…</p>}
-      {txs.isError && <div className="mt-8"><Notice tone="error">{friendlyError(txs.error)}</Notice></div>}
-      {cardEntries.isError && <div className="mt-8"><Notice tone="error">{friendlyError(cardEntries.error)}</Notice></div>}
+      {(txs.isPending || cardEntries.isPending) && <p className="mt-6 text-fog">Carregando…</p>}
+      <LoadError queries={[txs, cardEntries, cards, wallets, categories, upcoming]} className="mt-4" />
       {cardEntries.data && cardEntries.data.length >= CARD_MONTH_LIMIT && (
         <div className="mt-6"><Notice tone="error">Este mês tem mais de {CARD_MONTH_LIMIT} parcelas de cartão. Algumas não aparecem aqui; veja as faturas em Cartões.</Notice></div>
       )}
@@ -164,8 +192,6 @@ export function HistoryPage() {
         <div className="mt-6"><Notice tone="error">Este mês tem mais de {MONTH_LIMIT} lançamentos. Mostrando os mais recentes; use os filtros para refinar.</Notice></div>
       )}
 
-      {upcoming.isError && <div className="mt-8"><Notice tone="error">{friendlyError(upcoming.error)}</Notice></div>}
-      {cards.isError && <div className="mt-8"><Notice tone="error">{friendlyError(cards.error)}</Notice></div>}
       {unlinked.length > 0 && (
         <div className="mt-6 rounded-row border border-reef bg-harbor px-4 py-3 text-sm text-fog">
           <p>{unlinked.length === 1 ? 'Um cartão está' : `${unlinked.length} cartões estão`} sem conta vinculada. As compras só aparecem em “Todas as carteiras”.</p>
@@ -174,14 +200,14 @@ export function HistoryPage() {
           </p>
         </div>
       )}
-      {filteredUpcoming.length > 0 && <div className="mt-6"><UpcomingNotice entries={filteredUpcoming} onOpenMonth={setMonth} /></div>}
+      {filteredUpcoming.length > 0 && <div className="mt-1"><UpcomingNotice entries={filteredUpcoming} onOpenMonth={setMonth} /></div>}
 
       {txs.data && cardEntries.data && days.length === 0 && (
         <div className="mt-10 rounded-sheet border border-reef bg-harbor p-6 text-center">
           <p className="text-fog">{hasFilters ? 'Nada encontrado com esses filtros.' : 'Nenhum lançamento neste mês.'}</p>
           <div className="mt-4">
             {hasFilters ? (
-              <Button variant="secondary" onClick={() => { setWalletId(''); setKind('all'); setCategoryId(''); setSearch('') }}>Limpar filtros</Button>
+              <Button variant="secondary" onClick={clearFilters}>Limpar filtros</Button>
             ) : (
               <Button onClick={() => openNew()}>Novo lançamento</Button>
             )}
@@ -189,15 +215,15 @@ export function HistoryPage() {
         </div>
       )}
 
-      {days.map(([day, items]) => (
-        <section key={day} className="mt-8">
+      {days.map(([day, items], i) => (
+        <section key={day} className={i === 0 ? 'mt-3' : 'mt-6'}>
           <h2 className="text-sm font-medium text-fog first-letter:uppercase">{dayLabel(day)}</h2>
           <ul className="mt-2 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor">
-            {items.map((i) =>
-              i.type === 'tx' ? (
-                <TransactionRow key={i.t.id} transaction={i.t} walletName={walletName.get(i.t.walletId) ?? 'Carteira'} category={categoryById.get(i.t.categoryId ?? '')} onSelect={setSelected} />
+            {items.map((item) =>
+              item.type === 'tx' ? (
+                <TransactionRow key={item.t.id} transaction={item.t} walletName={walletName.get(item.t.walletId) ?? 'Carteira'} category={categoryById.get(item.t.categoryId ?? '')} onSelect={setSelected} />
               ) : (
-                <CardEntryRow key={`card-${i.e.id}`} entry={i.e} cardName={cardName.get(i.e.cardId) ?? 'Cartão'} category={categoryById.get(i.e.categoryId ?? '')} />
+                <CardEntryRow key={`card-${item.e.id}`} entry={item.e} cardName={cardName.get(item.e.cardId) ?? 'Cartão'} category={categoryById.get(item.e.categoryId ?? '')} />
               ),
             )}
           </ul>

@@ -108,15 +108,15 @@ test('pagar fatura: escolhe carteira (sem vale), confirma, fatura fica paga e o 
   await expectNoA11yViolations(page)
 })
 
-test('painel: fatura aberta e próximo vencimento vindos do banco; despesas incluem o cartão', async ({ page }) => {
+test('painel: faturas a pagar vindas do banco; despesas incluem o cartão', async ({ page }) => {
   await setup(page, { withCard: true })
   await page.goto('/')
-  const cards = page.getByRole('region', { name: 'Cartões' })
-  await expect(cards.getByText('Nubank')).toBeVisible()
-  await expect(cards.getByText(/Próximo vencimento 05\/12\/2026 · R\$\s300,00 · Vencida/)).toBeVisible()
-  await expect(cards.getByText(/janeiro de 2027/)).toBeVisible()
+  const bill = page.getByRole('region', { name: 'Faturas a pagar' }).getByRole('listitem')
+  await expect(bill).toHaveText(/Nubank\s*Venceu em 05\/12\s*R\$\s300,00/)
   await expect(page.getByText(/R\$\s300,00 no cartão/)).toBeVisible()
   await expectNoA11yViolations(page)
+  await bill.getByRole('link').click()
+  await expect(page).toHaveURL(`/cartoes/${ids.card}/faturas/2026-12`)
 })
 
 test('cartões aparecem na navegação', async ({ page, isMobile }) => {

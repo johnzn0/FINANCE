@@ -15,6 +15,7 @@ const mutation = (mutate = vi.fn()) => ({ mutate, reset: vi.fn(), isError: false
 vi.mock('@/components/ui/Sheet', () => ({
   Sheet: ({ open, title, children }: { open: boolean; title: string; children: ReactNode }) =>
     open ? <div role="dialog" aria-label={title}>{children}</div> : null,
+  SheetFooter: ({ children }: { children: ReactNode }) => <div data-testid="rodape">{children}</div>,
 }))
 vi.mock('@/components/ui/Toast', () => ({ useToast: () => toast }))
 vi.mock('@/features/transactions/hooks', () => ({ useCategories: () => ({ data: [] }) }))
@@ -65,6 +66,13 @@ beforeEach(() => {
 })
 
 describe('PurchaseSheet: nova compra', () => {
+  it('começa pela descrição, o primeiro campo de texto, com Registrar no rodapé fixo', () => {
+    render(<PurchaseSheet card={card} open onClose={vi.fn()} />)
+    expect(screen.getByLabelText('Descrição')).toHaveAttribute('data-autofocus')
+    expect(screen.getByLabelText('Valor total da compra')).not.toHaveAttribute('data-autofocus')
+    expect(screen.getByTestId('rodape')).toContainElement(screen.getByRole('button', { name: 'Registrar' }))
+  })
+
   it('mostra as parcelas e os meses antes de salvar e envia a compra parcelada', () => {
     render(<PurchaseSheet card={card} open onClose={vi.fn()} />)
     fireEvent.change(screen.getByLabelText('Descrição'), { target: { value: 'TV' } })

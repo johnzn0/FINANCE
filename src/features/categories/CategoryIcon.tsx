@@ -7,13 +7,3 @@ export function CategoryIcon({ category, className }: { category: Pick<Category,
   const Icon = iconOf(category.icon)
   return <Icon className={cn('size-4 shrink-0', colorTextOf(category.color), className)} aria-hidden />
 }
-
-/** Nome da categoria com o ícone na mesma linha, para as listas de lançamentos. */
-export function CategoryLabel({ category }: { category: Pick<Category, 'name' | 'icon' | 'color'> }) {
-  return (
-    <>
-      <CategoryIcon category={category} className="-mt-0.5 mr-1 inline size-3.5" />
-      {category.name}
-    </>
-  )
-}

@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-deep font-semibold',
   secondary: 'bg-tide text-foam border border-reef hover:bg-reef/60 font-medium',
   ghost: 'text-fog hover:text-foam hover:bg-tide font-medium',
-  danger: 'bg-coral/15 text-coral border border-coral/40 hover:bg-coral/25 font-medium',
+  danger: 'bg-coral/8 text-coral border border-coral/40 hover:border-coral font-medium',
 }
 
 export function Button({ variant = 'primary', loading = false, className, children, disabled, type = 'button', ...rest }: Props) {

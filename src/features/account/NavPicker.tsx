@@ -1,7 +1,6 @@
 import { useId } from 'react'
-import { controlClass } from '@/components/ui/Field'
+import { Select } from '@/components/ui/Field'
 import { enabledDestinations } from '@/components/layout/destinations'
-import { cn } from '@/lib/cn'
 import { saveNavSlots, setSlot, useNavSlots } from '@/lib/navPrefs'
 
 /** Escolha das duas vagas da direita da barra inferior (celular). Vale só neste aparelho. */
@@ -19,14 +18,14 @@ export function NavPicker() {
         {([0, 1] as const).map((i) => (
           <div key={i}>
             <label htmlFor={ids[i]} className="block text-sm font-medium">{i === 0 ? 'Primeira vaga' : 'Segunda vaga'}</label>
-            <select
+            <Select
               id={ids[i]}
-              className={cn(controlClass, 'mt-1.5')}
+              className="mt-1.5"
               value={slots[i]}
               onChange={(e) => saveNavSlots(setSlot(slots, i, e.target.value))}
             >
               {options.map((d) => <option key={d.to} value={d.to}>{d.label}</option>)}
-            </select>
+            </Select>
           </div>
         ))}
       </div>

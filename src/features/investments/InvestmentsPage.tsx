@@ -1,8 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Notice } from '@/components/ui/Notice'
-import { friendlyError } from '@/lib/errors'
+import { LoadError } from '@/components/ui/LoadError'
 import { formatCents } from '@/lib/money'
 import { InvestmentCard } from './InvestmentCard'
 import { InvestmentForm } from './InvestmentForm'
@@ -33,7 +32,7 @@ export function InvestmentsPage() {
       </div>
 
       {investments.isPending && <p className="mt-8 text-fog">Carregando…</p>}
-      {investments.isError && <div className="mt-8"><Notice tone="error">{friendlyError(investments.error)}</Notice></div>}
+      <LoadError queries={[investments]} className="mt-8" />
 
       {investments.data && list.length > 0 && (
         <section className="mt-8 grid grid-cols-2 gap-6" aria-label="Resumo">

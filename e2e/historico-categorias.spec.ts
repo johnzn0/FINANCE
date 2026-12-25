@@ -36,7 +36,14 @@ async function buy(page: Page, cardId: string, description: string, value: strin
 }
 
 const expenses = (page: Page) => page.locator('p', { hasText: /^Despesas$/ }).locator('xpath=following-sibling::p[1]')
-const wallet = (page: Page, label: string) => page.getByLabel('Filtrar por carteira').selectOption({ label })
+/** No celular os filtros ficam atrás de "Filtrar"; em telas maiores estão sempre à vista. */
+async function filter(page: Page, by: string, label: string) {
+  await page.getByRole('heading', { name: 'Histórico', level: 1 }).waitFor()
+  const button = page.getByRole('button', { name: /^Filtrar/ })
+  if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) === 'false') await button.click()
+  await page.getByLabel(by).selectOption({ label })
+}
+const wallet = (page: Page, label: string) => filter(page, 'Filtrar por carteira', label)
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text })
 
 test('compra à vista e parcelada aparecem na conta de cada cartão; saldo não muda; pagar a fatura não duplica', async ({ page }) => {
@@ -91,16 +98,16 @@ test('compra à vista e parcelada aparecem na conta de cada cartão; saldo não 
   await expect(expenses(page)).toHaveText(/180,00/)
 })
 
-test('visão geral lista a compra do cartão e avisa o que entra nas próximas faturas', async ({ page }) => {
+test('visão geral lista a compra do cartão; o histórico avisa o que entra nas próximas faturas', async ({ page }) => {
   await setup(page)
   await buy(page, ids.card, 'Tênis', '300,00', '3', TODAY)
   await page.goto('/')
   const latest = page.getByRole('list', { name: 'Últimas movimentações' })
   await expect(latest.getByRole('listitem').filter({ hasText: 'Farmácia' })).toContainText(/Cartão\s*Nubank · À vista/)
-  await expect(page.getByText('1 compra no cartão feita neste mês entra em uma próxima fatura.')).toBeVisible()
   await axe(page)
 
   await page.goto('/historico')
+  await expect(page.getByText('1 compra entra em uma próxima fatura')).toBeVisible()
   await page.getByRole('button', { name: 'Ver janeiro de 2027' }).click()
   await expect(row(page, 'Tênis')).toContainText('1/3')
 })
@@ -157,7 +164,7 @@ test('categoria própria: criar, usar no lançamento e no cartão, filtrar, arqu
   await sheet.getByRole('button', { name: 'Registrar despesa' }).click()
   await expect(sheet).toBeHidden()
 
-  await page.getByLabel('Filtrar por categoria').selectOption({ label: 'Academia' })
+  await filter(page, 'Filtrar por categoria', 'Academia')
   await expect(row(page, 'Plano anual')).toContainText('Academia')
   await expect(row(page, 'Aula avulsa')).toContainText('Academia')
   await expect(page.getByText('Padaria')).toHaveCount(0)

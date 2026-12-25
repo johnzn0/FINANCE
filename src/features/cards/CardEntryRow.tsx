@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CategoryLabel } from '@/features/categories/CategoryIcon'
+import { RowIcon } from '@/features/transactions/RowIcon'
 import { cn } from '@/lib/cn'
 import { formatCents } from '@/lib/money'
 import type { CardExpenseEntry, Category } from '@/types/domain'
@@ -16,15 +16,16 @@ export function CardEntryRow({ entry: e, cardName, category }: Props) {
   const refund = e.kind === 'refund'
   return (
     <li>
-      <Link to={`/cartoes/${e.cardId}/faturas/${e.month}`} className="flex w-full items-center gap-4 px-4 py-3.5 transition-colors hover:bg-tide/50">
+      <Link to={`/cartoes/${e.cardId}/faturas/${e.month}`} className="flex w-full items-center gap-3 px-3.5 py-3 transition-colors hover:bg-tide/50">
+        <RowIcon category={category} />
         <div className="min-w-0 flex-1 text-left">
           <p className="line-clamp-2 break-words font-medium">{e.description}</p>
           <p className="mt-0.5 break-words text-sm text-fog">
             <span className="mr-2 inline-block rounded-md border border-reef bg-tide px-1.5 text-xs font-medium leading-5 text-foam">Cartão</span>
-            {cardName} · {installmentText(e)} · <span className="inline-block">{category ? <CategoryLabel category={category} /> : 'Sem categoria'}</span>
+            {cardName} · {installmentText(e)} · {category ? category.name : 'Sem categoria'}
           </p>
         </div>
-        <span className={cn('font-display text-lg font-medium tabular-nums', refund ? 'text-ledger' : 'text-coral')}>
+        <span className={cn('shrink-0 font-display text-lg font-medium tabular-nums', refund ? 'text-ledger' : 'text-coral')}>
           {refund ? '+' : '−'}
           {formatCents(e.amountCents)}
         </span>

@@ -2,18 +2,17 @@ import { ArrowLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
-import { Notice } from '@/components/ui/Notice'
+import { LoadError } from '@/components/ui/LoadError'
+import { Segmented } from '@/components/ui/Segmented'
 import { useAuth } from '@/features/auth/AuthContext'
 import { useFamily } from '@/features/families/hooks'
 import { useCategories } from '@/features/transactions/hooks'
-import { cn } from '@/lib/cn'
-import { friendlyError } from '@/lib/errors'
 import type { Category } from '@/types/domain'
 import { CategoryIcon } from './CategoryIcon'
 import { CategorySheet } from './CategorySheet'
 import { canEditCategory } from './labels'
 
-const kinds: Array<{ id: Category['kind']; label: string }> = [{ id: 'expense', label: 'Despesas' }, { id: 'income', label: 'Receitas' }]
+const kinds: Array<{ value: Category['kind']; label: string }> = [{ value: 'expense', label: 'Despesas' }, { value: 'income', label: 'Receitas' }]
 const listClass = 'mt-3 divide-y divide-reef/70 overflow-hidden rounded-row border border-reef bg-harbor'
 
 export function CategoriesPage() {
@@ -56,7 +55,7 @@ export function CategoriesPage() {
 
   return (
     <div className="max-w-lg">
-      <Link to="/conta" className="inline-flex items-center gap-1.5 text-sm text-fog hover:text-foam">
+      <Link to="/conta" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-fog hover:text-foam">
         <ArrowLeft className="size-4" aria-hidden />
         Conta
       </Link>
@@ -71,23 +70,17 @@ export function CategoriesPage() {
         </Button>
       </div>
 
-      <div role="radiogroup" aria-label="Tipo de categoria" className="mt-6 grid grid-cols-2 gap-1 rounded-field border border-reef bg-harbor p-1">
-        {kinds.map((k) => (
-          <label
-            key={k.id}
-            className={cn(
-              'flex min-h-10 cursor-pointer items-center justify-center rounded-[0.6rem] text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent',
-              kind === k.id ? 'bg-tide text-foam' : 'text-fog hover:text-foam',
-            )}
-          >
-            <input type="radio" name="category-kind" value={k.id} checked={kind === k.id} onChange={() => { setKind(k.id); setShowArchived(false) }} className="sr-only" />
-            {k.label}
-          </label>
-        ))}
-      </div>
+      <Segmented
+        label="Tipo de categoria"
+        name="category-kind"
+        className="mt-6 grid-cols-2"
+        value={kind}
+        onChange={(k) => { setKind(k); setShowArchived(false) }}
+        options={kinds}
+      />
 
       {categories.isPending && <p className="mt-8 text-fog">Carregando…</p>}
-      {categories.isError && <div className="mt-8"><Notice tone="error">{friendlyError(categories.error)}</Notice></div>}
+      <LoadError queries={[categories]} className="mt-8" />
       {active.length > 0 && <ul className={listClass}>{active.map(row)}</ul>}
       {!isAdmin && categories.data && <p className="mt-3 text-sm text-fog">Você pode editar as categorias que criou. As demais, só o administrador do núcleo.</p>}
 

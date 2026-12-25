@@ -1,8 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Notice } from '@/components/ui/Notice'
-import { friendlyError } from '@/lib/errors'
+import { LoadError } from '@/components/ui/LoadError'
 import { formatCents } from '@/lib/money'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
@@ -32,7 +31,7 @@ export function CardsPage() {
       </div>
 
       {cards.isPending && <p className="mt-8 text-fog">Carregando…</p>}
-      {cards.isError && <div className="mt-8"><Notice tone="error">{friendlyError(cards.error)}</Notice></div>}
+      <LoadError queries={[cards]} className="mt-8" />
 
       {cards.data && active.length > 0 && (
         <section className="mt-8" aria-label="Resumo">

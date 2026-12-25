@@ -8,7 +8,7 @@ export function Notice({ tone, children }: { tone: 'error' | 'success'; children
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
         'rounded-row border px-4 py-3 text-sm',
-        tone === 'error' ? 'border-coral/40 bg-coral/10 text-coral' : 'border-accent/40 bg-accent/10 text-accent',
+        tone === 'error' ? 'border-coral/40 bg-coral/8 text-coral' : 'border-accent/40 bg-accent/8 text-accent',
       )}
     >
       {children}
