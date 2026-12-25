@@ -55,7 +55,7 @@ export function CategoriesPage() {
 
   return (
     <div className="max-w-lg">
-      <Link to="/conta" className="inline-flex items-center gap-1.5 text-sm text-fog hover:text-foam">
+      <Link to="/conta" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-fog hover:text-foam">
         <ArrowLeft className="size-4" aria-hidden />
         Conta
       </Link>

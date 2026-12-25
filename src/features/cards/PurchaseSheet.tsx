@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { SelectField, TextField } from '@/components/ui/Field'
 import { MoneyField } from '@/components/ui/MoneyField'
 import { Notice } from '@/components/ui/Notice'
-import { Sheet } from '@/components/ui/Sheet'
+import { Sheet, SheetFooter } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { CategoryOptions } from '@/features/categories/CategoryOptions'
 import { useCategories } from '@/features/transactions/hooks'
@@ -124,6 +124,13 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
     )
   }
 
+  const actions = (
+    <>
+      <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+      <Button type="submit" loading={create.isPending || update.isPending}>{editing ? 'Salvar' : 'Registrar'}</Button>
+    </>
+  )
+
   return (
     <form onSubmit={onSubmit} onChange={(e) => clear(fieldNameOf(e.target))} noValidate className="space-y-5">
       {editing ? (
@@ -134,7 +141,7 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
           <option value="refund">Estorno ou crédito</option>
         </SelectField>
       )}
-      <TextField label="Descrição" name="description" autoComplete="off" defaultValue={purchase?.description ?? ''} error={errors.description} />
+      <TextField label="Descrição" name="description" autoComplete="off" autoFocus={!editing} defaultValue={purchase?.description ?? ''} error={errors.description} />
 
       {frozen ? (
         <>
@@ -153,7 +160,7 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
         </>
       ) : (
         <>
-          <MoneyField label={kind === 'refund' ? 'Valor do estorno' : 'Valor total da compra'} value={totalCents} onChange={(c) => { setTotalCents(c); clear('amount_cents') }} error={errors.amount_cents} autoFocus={!editing} />
+          <MoneyField label={kind === 'refund' ? 'Valor do estorno' : 'Valor total da compra'} value={totalCents} onChange={(c) => { setTotalCents(c); clear('amount_cents') }} error={errors.amount_cents} />
           {kind === 'purchase' ? (
             <TextField
               label="Parcelas" name="installments_count" type="number" inputMode="numeric" min={1} max={60} value={countText}
@@ -185,10 +192,7 @@ function Form({ card, purchase, locked, onClose }: { card: Card; purchase?: Card
       {!frozen && <Preview card={card} kind={kind} totalCents={totalCents} count={count} purchasedOn={purchasedOn} firstMonth={firstMonth} />}
 
       {error && <Notice tone="error">{friendlyError(error)}</Notice>}
-      <div className="flex justify-end gap-3">
-        <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-        <Button type="submit" loading={create.isPending || update.isPending}>{editing ? 'Salvar' : 'Registrar'}</Button>
-      </div>
+      {editing ? <div className="flex justify-end gap-3">{actions}</div> : <SheetFooter className="flex justify-end gap-3">{actions}</SheetFooter>}
 
       {editing && (
         <div className="space-y-3 border-t border-reef pt-5">

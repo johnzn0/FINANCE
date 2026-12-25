@@ -165,3 +165,27 @@ for (const theme of ['light', 'pink']) {
     await axe(page)
   })
 }
+
+test('320 px: valores em uma linha, nada passa da largura e voltar tem área de toque', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.setViewportSize({ width: 320, height: 640 })
+  const state = seed({ withCard: true })
+  state.transactions.push({ ...state.transactions[0]!, id: '00000000-0000-4000-8000-0000000000f9', kind: 'income', amount_cents: 1234567, description: 'Salário', category_id: null })
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00-03:00`))
+  await installFakeSupabase(page, state)
+  for (const path of ['/', '/historico', `/cartoes/${ids.card}`]) {
+    await page.goto(path)
+    await expect(page.getByRole('main').getByText(/^R\$\s/).first()).toBeVisible()
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll('main p, main dd, main span')].filter((e) => {
+        if (e.children.length || !/^[−-]?R\$\s[\d.,]+$/.test(e.textContent!.trim())) return false
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1
+      }).map((e) => e.textContent))
+    expect(broken, path).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
+  }
+  const back = page.getByRole('main').getByRole('link', { name: 'Cartões' })
+  expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+})

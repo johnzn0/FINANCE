@@ -99,7 +99,7 @@ export function InvoicePage() {
 
   return (
     <div>
-      <Link to={`/cartoes/${card.id}`} className="inline-flex items-center gap-1.5 text-sm text-fog hover:text-foam">
+      <Link to={`/cartoes/${card.id}`} className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-fog hover:text-foam">
         <ArrowLeft className="size-4" aria-hidden />
         {card.name}
       </Link>

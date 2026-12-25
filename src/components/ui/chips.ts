@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn'
 
 /** Fila de opções dentro de uma janela: rola para o lado no celular; em telas maiores quebra linha. */
 export const chipRowClass =
-  '-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0'
+  '-mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0'
 
 export const chipClass = (active: boolean) =>
   cn(

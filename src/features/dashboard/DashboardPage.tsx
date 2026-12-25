@@ -26,7 +26,7 @@ const linkClass = 'inline-flex min-h-11 items-center text-sm font-medium text-ac
 /** Valor em destaque; `null` = ainda não carregou (ou falhou) e aparece como "—", nunca como R$ 0,00. */
 function Amount({ cents, tone, className }: { cents: number | null; tone?: string | undefined; className?: string }) {
   return (
-    <p className={cn('font-display tabular-nums', className ?? 'text-2xl font-medium', cents !== null && (tone ?? balanceTone(cents)))}>
+    <p className={cn('font-display tabular-nums', className ?? 'text-[clamp(1.125rem,6vw,1.5rem)] font-medium', cents !== null && (tone ?? balanceTone(cents)))}>
       {cents === null ? '—' : formatCents(cents)}
     </p>
   )
@@ -76,7 +76,7 @@ export function DashboardPage() {
 
       <section aria-labelledby="total" className="mt-2">
         <h1 id="total" className="font-sans text-sm font-normal tracking-normal text-fog">Saldo total</h1>
-        <Amount cents={wallets.data ? sum(list) : null} className="text-5xl font-semibold tracking-tight sm:text-6xl" />
+        <Amount cents={wallets.data ? sum(list) : null} className="text-[clamp(2.25rem,12.3vw,3rem)] font-semibold tracking-tight sm:text-6xl" />
         <div className="mt-3.5 md:mt-6">
           <LedgerStrip
             parts={[

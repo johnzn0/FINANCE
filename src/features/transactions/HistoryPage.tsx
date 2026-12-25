@@ -117,7 +117,7 @@ export function HistoryPage() {
         <Button variant="ghost" className="-ml-3 px-3" aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft className="size-5" aria-hidden />
         </Button>
-        <p className="font-display text-xl font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month)}</p>
+        <p className="text-center font-display text-[clamp(1rem,5.2vw,1.25rem)] font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month)}</p>
         <Button variant="ghost" className="-mr-3 px-3" aria-label="Próximo mês" disabled={month >= maxMonth} onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight className="size-5" aria-hidden />
         </Button>
@@ -127,11 +127,11 @@ export function HistoryPage() {
       <div className="mt-1 grid grid-cols-2 gap-4 md:mt-4">
         <div>
           <p className="text-sm text-fog">Receitas</p>
-          <p className={cn('font-display text-2xl font-medium tabular-nums', txs.data && 'text-ledger')}>{txs.data ? formatCents(totals.income) : '—'}</p>
+          <p className={cn('font-display text-[clamp(1.125rem,6vw,1.5rem)] font-medium tabular-nums', txs.data && 'text-ledger')}>{txs.data ? formatCents(totals.income) : '—'}</p>
         </div>
         <div>
           <p className="text-sm text-fog">Despesas</p>
-          <p className={cn('font-display text-2xl font-medium tabular-nums', expenseReady && 'text-coral')}>{expenseReady ? formatCents(totals.expense) : '—'}</p>
+          <p className={cn('font-display text-[clamp(1.125rem,6vw,1.5rem)] font-medium tabular-nums', expenseReady && 'text-coral')}>{expenseReady ? formatCents(totals.expense) : '—'}</p>
         </div>
       </div>
 

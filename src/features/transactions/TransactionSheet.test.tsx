@@ -138,6 +138,13 @@ describe('Novo lançamento em conta', () => {
     submit('Registrar transferência')
     expect(createTransfer.mock.calls[0]![0]).toMatchObject({ fromWalletId: CONTA, toWalletId: POUPANCA, amountCents: 1000, occurredOn: '2026-12-14' })
   })
+
+  it.each([['vale', () => VALE], ['cartão', () => NUBANK]])('última origem foi o %s: a transferência ainda começa entre duas contas diferentes', (_, last) => {
+    localStorage.setItem('ao-finance:last-wallet', last())
+    show('transfer')
+    expect(screen.getByLabelText('De')).toHaveValue(CONTA)
+    expect(screen.getByLabelText('Para')).toHaveValue(POUPANCA)
+  })
 })
 
 describe('Atalhos de categoria', () => {

@@ -87,6 +87,7 @@ function Form({ initialMode, onDone }: { initialMode: TransactionMode; onDone: (
     const known = [...writable, ...usableCards].find((s) => s.id === lastId)
     return (known ?? writable.find((w) => w.kind === 'bank_account') ?? writable[0])?.id
   }, [writable, usableCards, lastId])
+  const transferFrom = transferable.find((w) => w.id === suggestedId) ?? transferable[0]
   const sources = useMemo(() => paySources(writable, usableCards, suggestedId), [writable, usableCards, suggestedId])
   const source = sources.find((s) => s.id === pickedId) ?? sources[0]
   const onCard = source?.type === 'card' && mode === 'expense'
@@ -190,10 +191,10 @@ function Form({ initialMode, onDone }: { initialMode: TransactionMode; onDone: (
 
       {mode === 'transfer' ? (
         <>
-          <SelectField label="De" name="from_wallet_id" defaultValue={transferable.find((w) => w.id === suggestedId)?.id ?? transferable[0]?.id} error={errors.from_wallet_id}>
+          <SelectField label="De" name="from_wallet_id" defaultValue={transferFrom?.id} error={errors.from_wallet_id}>
             {transferable.map((w) => <option key={w.id} value={w.id}>{w.name} · {formatCents(w.balanceCents)}</option>)}
           </SelectField>
-          <SelectField label="Para" name="to_wallet_id" defaultValue={transferable.find((w) => w.id !== suggestedId)?.id ?? transferable[1]?.id} error={errors.to_wallet_id}>
+          <SelectField label="Para" name="to_wallet_id" defaultValue={transferable.find((w) => w !== transferFrom)?.id} error={errors.to_wallet_id}>
             {transferable.map((w) => <option key={w.id} value={w.id}>{w.name} · {formatCents(w.balanceCents)}</option>)}
           </SelectField>
         </>
