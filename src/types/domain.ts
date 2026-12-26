@@ -232,3 +232,31 @@ export interface CardMember {
   userId: string
   permission: CardPermission
 }
+
+export type NotificationKind = 'invoice_closing' | 'invoice_due_soon' | 'invoice_due_today' | 'invoice_overdue' | 'invoice_overdue_week'
+
+/** Aviso da central. Nome, valor e situação são os de agora; as datas são as do dia em que o aviso surgiu. */
+export interface AppNotification {
+  id: string
+  kind: NotificationKind
+  /** Dia em que o aviso surgiu. */
+  noticeOn: string
+  /** Fechamento (invoice_closing) ou vencimento (demais). */
+  referenceOn: string
+  unread: boolean
+  cardId: string
+  cardName: string
+  /** Mês da fatura, "AAAA-MM". */
+  month: string
+  dueCents: number
+  status: InvoiceStatus
+}
+
+export type DaysAhead = 1 | 3 | 5
+
+export interface NotificationPreferences {
+  invoiceClosing: boolean
+  invoiceDue: boolean
+  invoiceDueDays: DaysAhead
+  invoiceOverdue: boolean
+}

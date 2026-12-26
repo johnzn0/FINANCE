@@ -10,6 +10,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 import { useProfile } from '@/features/account/hooks'
 import { useAuth } from '@/features/auth/AuthContext'
 import { useFamily } from '@/features/families/hooks'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { NewTransactionContext } from '@/features/transactions/sheetContext'
 import type { TransactionMode } from '@/features/transactions/sheetContext'
 import { TransactionSheet } from '@/features/transactions/TransactionSheet'
@@ -62,8 +63,9 @@ export function AppShell() {
         <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
           {/* Navegação lateral (telas médias e grandes) */}
           <aside className="sticky top-0 hidden h-dvh flex-col border-r border-reef/70 bg-harbor px-4 py-6 md:flex">
-            <div className="px-2">
+            <div className="flex items-center justify-between pl-2">
               <Logo />
+              <NotificationBell ring="ring-harbor" />
             </div>
             <Button className="mt-8 w-full" onClick={() => openNew()}>
               <Plus className="size-4" aria-hidden />
@@ -92,7 +94,10 @@ export function AppShell() {
           <main className={cn('relative mx-auto w-full max-w-3xl px-5 pb-32 md:px-10 md:pb-16 md:pt-12', inline ? 'pt-4' : 'pt-8')}>
             <div className={cn('md:hidden', inline ? 'absolute right-5 top-4' : 'mb-8 flex items-center justify-between')}>
               {!inline && <Logo />}
-              <AccountMenu initial={initial} extra={inMenu} />
+              <div className="flex items-center gap-1">
+                <NotificationBell />
+                <AccountMenu initial={initial} extra={inMenu} />
+              </div>
             </div>
             <Outlet />
           </main>

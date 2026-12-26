@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, currentMonth, dayLabel, monthBounds, monthLabel, todayISO, formatDateShort } from './dates'
+import { addDays, addMonths, currentMonth, dayLabel, daysBetween, monthBounds, monthLabel, todayISO, formatDateShort } from './dates'
 
 describe('datas', () => {
   it('todayISO usa o calendário local, mesmo perto da meia-noite', () => {
@@ -12,6 +12,12 @@ describe('datas', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01')
     expect(addMonths('2026-01', -1)).toBe('2025-12')
     expect(addMonths('2026-12', -12)).toBe('2025-12')
+  })
+
+  it('daysBetween conta dias de calendário, com sinal', () => {
+    expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3)
+    expect(daysBetween('2026-12-10', '2026-12-10')).toBe(0)
+    expect(daysBetween('2026-12-17', '2026-12-10')).toBe(-7)
   })
 
   it('monthBounds devolve [primeiro dia, primeiro dia do mês seguinte)', () => {
