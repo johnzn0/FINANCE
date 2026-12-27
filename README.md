@@ -64,6 +64,7 @@ src/
     transactions/ lançamentos, transferências, histórico, edição
     dashboard/    painel inicial
     account/      perfil e sair
+    notifications/ sino, central de avisos e preferências
   lib/            supabase.ts (único cliente), env, money (centavos), schemas (Zod), errors
   types/          tipos de domínio
   styles/         tema (tokens Tailwind)
@@ -170,6 +171,25 @@ Para atualizar um banco existente, rode `0016` e `0017`, em ordem, **antes** de 
 
 - `0016` liga cada cartão privado sem conta à única conta bancária privada ativa do dono, com registro em `card_events`. Quem tem mais de uma conta escolhe no app.
 - `0017` amplia a lista padrão. Os lançamentos não mudam; duas categorias só trocam de nome ("Outras receitas" → "Outros" e "Rendimentos de investimentos" → "Rendimentos"). "Alimentação" e "Contas e serviços" continuam em quem já tinha.
+
+## Avisos
+
+O **sino** (ao lado do avatar no celular, ao lado do logo no computador) mostra quantos avisos não foram lidos e leva a **Avisos** (`/avisos`). As escolhas ficam em **Conta → Notificações** (`/conta/notificacoes`).
+
+| Aviso | Quando surge | Pode desligar |
+|---|---|---|
+| Fatura fechando | um dia antes de fechar | sim |
+| Fatura vencendo | 1, 3 ou 5 dias antes (padrão: 3), depois de fechada, e no dia | sim |
+| Fatura vencida | a partir de 1 dia e de 7 dias depois (até 30), se houver valor em aberto | sim |
+
+- **Só recebe quem enxerga o cartão.** O administrador não recebe aviso de cartão privado de ninguém, e quem sai de um cartão compartilhado deixa de ver os avisos dele. Avisos e preferências são de cada pessoa: ninguém lê os de outra.
+- **Nada de valor é gravado.** `notifications` guarda tipo, fatura e datas; nome do cartão, valor em aberto e situação vêm da view `notification_feed` (com `security_invoker`) na hora da leitura.
+- **Não repete:** cada aviso é único por pessoa, fatura, tipo e data. Se o vencimento muda, o aviso antigo some e um novo pode surgir. Fatura paga sai da contagem.
+- Os avisos são criados por `refresh_notifications`, chamada quando o app abre ou volta ao primeiro plano (no máximo a cada 5 minutos) e quando uma fatura muda. "Hoje" é a data no fuso do núcleo.
+- Abrir a tela marca os avisos como lidos (`mark_notifications_read`).
+- Ainda **não** existe envio para o celular com o app fechado.
+
+Para atualizar um banco existente, rode `0018` **antes** de publicar esta versão do app. Ela só cria tabelas, uma view e funções novas; nada existente é alterado.
 
 ## PWA
 

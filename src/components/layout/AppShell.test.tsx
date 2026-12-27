@@ -22,6 +22,7 @@ vi.mock('./destinations', () => {
 vi.mock('@/features/families/hooks', () => ({ useFamily: () => ({ familyId: 'f1', familyName: 'Família Souza' }) }))
 vi.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', email: 'ana@x.test' } }) }))
 vi.mock('@/features/account/hooks', () => ({ useProfile: () => ({ data: { displayName: 'Ana' } }) }))
+vi.mock('@/features/notifications/hooks', () => ({ useNotifications: () => ({ data: [] }) }))
 vi.mock('@/features/transactions/TransactionSheet', () => ({ TransactionSheet: () => null }))
 
 const renderAt = (path: string) =>

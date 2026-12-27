@@ -111,7 +111,7 @@ export function HistoryPage() {
 
   return (
     <div>
-      <h1 className="flex min-h-11 items-center pr-14 text-3xl font-semibold md:pr-0">Histórico</h1>
+      <h1 className="flex min-h-11 items-center pr-26 text-3xl font-semibold md:pr-0">Histórico</h1>
 
       <div className="mt-1 flex items-center justify-between gap-3 md:mt-4">
         <Button variant="ghost" className="-ml-3 px-3" aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}>

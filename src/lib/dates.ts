@@ -30,6 +30,9 @@ export function addDays(iso: string, delta: number): string {
   return toISO(d)
 }
 
+/** Dias de `from` até `to` (negativo se `to` for antes). */
+export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000)
+
 const monthFmt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 export const monthLabel = (month: string) => monthFmt.format(utc(`${month}-01`))
 export const monthName = (month: string) =>
