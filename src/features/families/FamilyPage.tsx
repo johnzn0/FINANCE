@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { LoadError } from '@/components/ui/LoadError'
 import { Notice } from '@/components/ui/Notice'
-import { Switch } from '@/components/ui/Switch'
 import { useAuth } from '@/features/auth/AuthContext'
+import { cn } from '@/lib/cn'
 import { friendlyError } from '@/lib/errors'
 import { formatInviteCode } from '@/lib/schemas'
 import { useCreateInvite, useFamily, useFamilyMembers, useSetSharedWalletPermission } from './hooks'
@@ -52,6 +52,25 @@ function InviteBox({ familyId }: { familyId: string }) {
   )
 }
 
+function PermissionSwitch({ checked, disabled, onChange, label }: { checked: boolean; disabled?: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        'relative h-7 w-12 shrink-0 rounded-full border transition-colors disabled:opacity-50',
+        checked ? 'border-accent bg-accent' : 'border-reef bg-tide',
+      )}
+    >
+      <span className={cn('absolute top-0.5 size-5 rounded-full transition-all', checked ? 'left-[1.5rem] bg-accent-ink' : 'left-0.5 bg-fog')} />
+    </button>
+  )
+}
+
 export function FamilyPage() {
   const family = useFamily()
   const { user } = useAuth()
@@ -86,7 +105,7 @@ export function FamilyPage() {
                 </p>
               </div>
               {isAdmin && m.role === 'member' && (
-                <Switch
+                <PermissionSwitch
                   checked={m.canCreateSharedWallets}
                   disabled={setPermission.isPending}
                   label={`Permitir que ${m.displayName} crie carteiras compartilhadas`}

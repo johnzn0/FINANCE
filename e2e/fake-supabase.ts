@@ -76,8 +76,6 @@ export interface FakeState {
   card_invoice_payments: Row[]
   investments: Row[]
   investment_positions: Row[]
-  notifications: Row[]
-  notification_preferences: Row
   rpcCalls: Array<{ name: string; args: Row }>
 }
 
@@ -111,8 +109,6 @@ export function seed(opts: { withCard?: boolean; visual?: boolean } = {}): FakeS
     card_invoice_payments: [],
     investments: [],
     investment_positions: [],
-    notifications: [],
-    notification_preferences: { user_id: ids.user, invoice_closing: true, invoice_due: true, invoice_due_days: 3, invoice_overdue: true },
     rpcCalls: [],
   }
   if (opts.withCard) {
@@ -215,40 +211,6 @@ function expenseEntries(s: FakeState): Row[] {
   })
 }
 
-const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
-
-/** Mesmas faixas de refresh_notifications (migração 18). */
-function refreshNotifications(s: FakeState) {
-  const p = s.notification_preferences
-  for (const i of invoiceSummaries(s)) {
-    if (!(Number(i.due_cents) > 0)) continue
-    const closing = i.closing_on as string
-    const due = i.due_on as string
-    const within = (from: number, to: number) => TODAY >= plusDays(due, from) && TODAY <= plusDays(due, to)
-    const found: Array<[string, string, boolean]> = [
-      ['invoice_closing', closing, Boolean(p.invoice_closing) && TODAY === plusDays(closing, -1)],
-      ['invoice_due_soon', due, Boolean(p.invoice_due) && TODAY >= closing && within(-Number(p.invoice_due_days), -1)],
-      ['invoice_due_today', due, Boolean(p.invoice_due) && TODAY === due],
-      ['invoice_overdue', due, Boolean(p.invoice_overdue) && within(1, 6)],
-      ['invoice_overdue_week', due, Boolean(p.invoice_overdue) && within(7, 30)],
-    ]
-    for (const [kind, reference_on, applies] of found) {
-      if (!applies || s.notifications.some((n) => n.invoice_id === i.invoice_id && n.kind === kind && n.reference_on === reference_on)) continue
-      s.notifications.push({ id: uuid(), kind, invoice_id: i.invoice_id, reference_on, notice_on: TODAY, read_at: null })
-    }
-  }
-}
-
-function notificationFeed(s: FakeState): Row[] {
-  const invoices = invoiceSummaries(s)
-  return s.notifications.flatMap((n) => {
-    const i = invoices.find((x) => x.invoice_id === n.invoice_id)
-    if (!i || n.reference_on !== (n.kind === 'invoice_closing' ? i.closing_on : i.due_on)) return []
-    const card = s.cards.find((c) => c.id === i.card_id)!
-    return [{ ...n, is_unread: n.read_at == null && Number(i.due_cents) > 0, card_id: card.id, card_name: card.name, reference_month: i.reference_month, due_cents: i.due_cents, status: i.status }]
-  })
-}
-
 function walletBalances(s: FakeState): Row[] {
   return s.wallets.map((w) => ({
     wallet_id: w.id,
@@ -264,7 +226,6 @@ function table(s: FakeState, name: string): Row[] | null {
     case 'card_summaries': return cardSummaries(s)
     case 'card_expense_entries': return expenseEntries(s)
     case 'wallet_balances': return walletBalances(s)
-    case 'notification_feed': return notificationFeed(s)
     case 'investment_members': case 'investment_movements': return []
     default: return (s as unknown as Record<string, Row[]>)[name] ?? null
   }
@@ -317,14 +278,6 @@ function rpc(s: FakeState, name: string, a: Row): unknown {
       c.archived_at = a.p_archived ? `${TODAY}T12:00:00Z` : null
       return null
     }
-    case 'refresh_notifications': refreshNotifications(s); return null
-    case 'get_notification_preferences': return s.notification_preferences
-    case 'save_notification_preferences':
-      Object.assign(s.notification_preferences, { invoice_closing: a.p_invoice_closing, invoice_due: a.p_invoice_due, invoice_due_days: a.p_invoice_due_days, invoice_overdue: a.p_invoice_overdue })
-      return null
-    case 'mark_notifications_read':
-      for (const n of s.notifications) if ((a.p_ids as string[]).includes(n.id as string)) n.read_at ??= `${TODAY}T12:00:00Z`
-      return null
     case 'preview_card_purchase': {
       const card = s.cards.find((c) => c.id === a.p_card_id)
       if (!card) throw new RpcError('card_not_found')

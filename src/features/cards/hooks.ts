@@ -71,12 +71,12 @@ export function usePurchasePreview(input: PreviewInput | null) {
   })
 }
 
-/** Compras e pagamentos mexem em faturas, despesas do mês, saldos, lançamentos e avisos: tudo volta do banco. */
+/** Compras e pagamentos mexem em faturas, despesas do mês, saldos e lançamentos: tudo volta do banco. */
 function useRefresh() {
   const qc = useQueryClient()
   return () =>
     Promise.all(
-      ['cards', 'card-invoices', 'card-entries', 'card-payments', 'card-purchase', 'card-preview', 'wallets', 'transactions', 'notifications'].map((k) =>
+      ['cards', 'card-invoices', 'card-entries', 'card-payments', 'card-purchase', 'card-preview', 'wallets', 'transactions'].map((k) =>
         qc.invalidateQueries({ queryKey: [k] }),
       ),
     )

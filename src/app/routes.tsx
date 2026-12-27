@@ -16,8 +16,6 @@ import { InvestmentDetailPage } from '@/features/investments/InvestmentDetailPag
 import { InvestmentsPage } from '@/features/investments/InvestmentsPage'
 import { FamilyPage } from '@/features/families/FamilyPage'
 import { OnboardingPage } from '@/features/families/OnboardingPage'
-import { NotificationSettingsPage } from '@/features/notifications/NotificationSettingsPage'
-import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { HistoryPage } from '@/features/transactions/HistoryPage'
 import { WalletsPage } from '@/features/wallets/WalletsPage'
 
@@ -60,8 +58,6 @@ export function AppRoutes() {
             <Route path="/familia" element={<FamilyPage />} />
             <Route path="/conta" element={<AccountPage />} />
             <Route path="/conta/categorias" element={<CategoriesPage />} />
-            <Route path="/conta/notificacoes" element={<NotificationSettingsPage />} />
-            <Route path="/avisos" element={<NotificationsPage />} />
           </Route>
         </Route>
       </Route>

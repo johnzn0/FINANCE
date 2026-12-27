@@ -67,7 +67,7 @@ export function DashboardPage() {
 
   return (
     <div>
-      <div className="flex min-h-11 items-center gap-2.5 pr-26 md:pr-0">
+      <div className="flex min-h-11 items-center gap-2.5 pr-14 md:pr-0">
         <LogoMark className="size-9 shrink-0 md:hidden" />
         <p className="truncate text-lg font-medium md:text-base md:font-normal md:text-fog">{firstName ? `Olá, ${firstName}` : 'Olá'}</p>
       </div>

@@ -74,8 +74,6 @@ const messages: Record<string, string> = {
   card_payment_not_found: 'Este pagamento não existe mais ou você não tem acesso a ele.',
   voucher_not_allowed_for_card_payment: 'O vale-alimentação não pode pagar fatura de cartão.',
   linked_to_card_payment: 'Este lançamento é um pagamento de fatura. Para desfazer, estorne o pagamento na fatura do cartão.',
-  // Avisos
-  notification_preferences_invalid: 'Não foi possível salvar essa escolha. Recarregue a página e tente de novo.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.',
   'User already registered': 'Este e-mail já tem cadastro. Entre ou use outro e-mail.',
